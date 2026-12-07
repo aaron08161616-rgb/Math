@@ -302,11 +302,11 @@
             </div>
 
             <!-- Right: Math Problem & Interactive Console (7 cols) -->
-            <div class="lg:col-span-7 bg-slate-900/90 border border-slate-700/80 rounded-2xl p-4 sm:p-5 shadow-2xl flex flex-col justify-between gap-4">
+            <div class="lg:col-span-7 bg-slate-900/90 border border-slate-700/80 rounded-2xl p-4 sm:p-5 shadow-2xl flex flex-col justify-between gap-3.5">
                 
-                <!-- Question Header & Prompt -->
-                <div>
-                    <div class="flex items-center justify-between gap-2 mb-3">
+                <!-- Top Question Area (Includes Top Banner for Hints & Explanations) -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between gap-2">
                         <span id="qTag" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
                             §1.1 定義與基本轉換
                         </span>
@@ -315,13 +315,21 @@
                         </span>
                     </div>
 
+                    <!-- TOP FEEDBACK & HINT BANNER (Fixed above the Question Box) -->
+                    <div id="topBannerPanel" class="hidden rounded-2xl p-3.5 sm:p-4 border-2 shadow-lg transition-all">
+                        <div class="flex items-start justify-between gap-2 mb-1.5">
+                            <h3 id="topBannerTitle" class="font-black text-sm sm:text-base flex items-center gap-1.5"></h3>
+                            <button id="topNextBtn" onclick="nextTurn()" class="hidden px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm shadow-md transition active:scale-95 shrink-0">
+                                看懂了，繼續下一題 ➔
+                            </button>
+                        </div>
+                        <div id="topBannerBody" class="text-xs sm:text-sm leading-relaxed space-y-2"></div>
+                    </div>
+
                     <!-- Question Box -->
                     <div class="bg-slate-950/90 border border-slate-700/90 rounded-2xl p-4 sm:p-5 shadow-inner">
                         <div id="questionText" class="text-base sm:text-lg font-semibold text-slate-100 leading-relaxed">
                             題目載入中...
-                        </div>
-                        <!-- Optional Hint Box -->
-                        <div id="hintBox" class="hidden mt-3 pt-3 border-t border-slate-800 text-xs sm:text-sm text-cyan-300 bg-cyan-950/30 p-2.5 rounded-xl">
                         </div>
                     </div>
                 </div>
@@ -331,18 +339,7 @@
                     <!-- Options injected by JS -->
                 </div>
 
-                <!-- Explanation / Battle Log Drawer -->
-                <div id="feedbackPanel" class="hidden rounded-2xl p-4 border transition-all">
-                    <div class="flex items-start justify-between gap-2 mb-1.5">
-                        <h3 id="feedbackTitle" class="font-black text-base flex items-center gap-1.5"></h3>
-                        <button id="nextBtn" onclick="nextTurn()" class="px-4 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-xs sm:text-sm shadow-lg transition active:scale-95 shrink-0">
-                            繼續前進 ➡️
-                        </button>
-                    </div>
-                    <div id="feedbackBody" class="text-xs sm:text-sm text-slate-200 leading-relaxed space-y-1.5"></div>
-                </div>
-
-                <!-- Mini Battle Log Footer when feedbackPanel is hidden -->
+                <!-- Mini Battle Log Footer -->
                 <div id="combatLogBar" class="bg-slate-950/60 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-slate-400 flex items-center justify-between">
                     <span id="combatLogText">💡 提示：善用右上角「附錄A 轉換表」或下方技能協助解題！</span>
                     <span class="font-mono-code text-[11px] text-slate-500">DOF LAB</span>
@@ -885,6 +882,8 @@
         // ==========================================
         // 3. Game State Management
         // ==========================================
+        let autoNextTimer = null;
+
         let state = {
             lv: 1,
             exp: 0,
@@ -897,26 +896,27 @@
             monsterHp: 55,
             monsterMaxHp: 55,
             critBuff: false,
+            hintUsed: false,
             answered: false,
             currentQuestion: null,
             shuffledOptions: [],
             usedQuestionIndices: [],
             eliminatedIndices: []
         };
-
-        function saveState() {
-            try {
-                localStorage.setItem('laplace_rpg_save_v1', JSON.stringify(state));
-            } catch (e) {}
-        }
-
+// ... existing code ... -->
         function loadState() {
             try {
                 const saved = localStorage.getItem('laplace_rpg_save_v1');
                 if (saved) {
                     const parsed = JSON.parse(saved);
-                    state = { ...state, ...parsed, answered: false, eliminatedIndices: [] };
+                    state = { ...state, ...parsed, answered: false, hintUsed: false, eliminatedIndices: [] };
                 }
+            } catch (e) {}
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem('laplace_rpg_save_v1', JSON.stringify(state));
             } catch (e) {}
         }
 
@@ -925,89 +925,98 @@
         }
 
         function getCurrentMonster() {
-            return REGIONS[state.regionIdx].monsters[state.monsterIdx];
+            const region = REGIONS[state.regionIdx] || REGIONS[0];
+            return region.monsters[state.monsterIdx] || region.monsters[0];
         }
 
-        // ==========================================
-        // 4. Math Rendering Helper (KaTeX)
-        // ==========================================
         function renderMathInString(str) {
+            if (!str) return '';
+            if (typeof katex === 'undefined') return str;
             // Render display math $$...$$ first, then inline math $...$
-            let result = str.replace(/\$\$([\s\S]+?)\$\$/g, (_, tex) => {
+            let res = str.replace(/\$\$([\s\S]+?)\$\$/g, (_, tex) => {
                 try {
-                    return katex.renderToString(tex, { displayMode: true, throwOnError: false });
+                    return katex.renderToString(tex.trim(), { displayMode: true, throwOnError: false });
                 } catch (e) { return tex; }
             });
-            result = result.replace(/\$([^$\n]+?)\$/g, (_, tex) => {
+            res = res.replace(/\$([^\$]+?)\$/g, (_, tex) => {
                 try {
-                    return katex.renderToString(tex, { displayMode: false, throwOnError: false });
+                    return katex.renderToString(tex.trim(), { displayMode: false, throwOnError: false });
                 } catch (e) { return tex; }
             });
-            return result;
+            return res;
         }
 
         function buildAppendixTables() {
             const leftEl = document.getElementById('appendixBasicLeft');
             const rightEl = document.getElementById('appendixBasicRight');
             const propsEl = document.getElementById('appendixProps');
+            if (!leftEl || !rightEl || !propsEl) return;
 
-            leftEl.innerHTML = APPENDIX_LEFT.map(row => `
-                <tr class="hover:bg-slate-900">
-                    <td class="p-2 font-semibold text-cyan-200">${renderMathInString(row[0])}</td>
-                    <td class="p-2 text-slate-200">${renderMathInString(row[1])}</td>
+            leftEl.innerHTML = APPENDIX_LEFT.map(([ft, fs]) => `
+                <tr>
+                    <td class="p-2 text-slate-200">${renderMathInString(ft)}</td>
+                    <td class="p-2 text-cyan-300">${renderMathInString(fs)}</td>
                 </tr>
             `).join('');
 
-            rightEl.innerHTML = APPENDIX_RIGHT.map(row => `
-                <tr class="hover:bg-slate-900">
-                    <td class="p-2 font-semibold text-cyan-200">${renderMathInString(row[0])}</td>
-                    <td class="p-2 text-slate-200">${renderMathInString(row[1])}</td>
+            rightEl.innerHTML = APPENDIX_RIGHT.map(([ft, fs]) => `
+                <tr>
+                    <td class="p-2 text-slate-200">${renderMathInString(ft)}</td>
+                    <td class="p-2 text-cyan-300">${renderMathInString(fs)}</td>
                 </tr>
             `).join('');
 
-            propsEl.innerHTML = APPENDIX_PROPS.map(row => `
-                <tr class="hover:bg-slate-900">
-                    <td class="p-2 font-bold text-amber-300 whitespace-nowrap">${row[0]}</td>
-                    <td class="p-2 text-cyan-200">${renderMathInString(row[1])}</td>
-                    <td class="p-2 text-slate-200">${renderMathInString(row[2])}</td>
+            propsEl.innerHTML = APPENDIX_PROPS.map(([name, ft, fs]) => `
+                <tr>
+                    <td class="p-2 font-bold text-amber-200">${name}</td>
+                    <td class="p-2 text-slate-200">${renderMathInString(ft)}</td>
+                    <td class="p-2 text-cyan-300">${renderMathInString(fs)}</td>
                 </tr>
             `).join('');
+
+            const modalHeader = document.querySelector('#formulaModal');
+            if (modalHeader) {
+                modalHeader.querySelectorAll('th, li').forEach(el => {
+                    el.innerHTML = renderMathInString(el.innerHTML);
+                });
+            }
         }
 
-        // ==========================================
-        // 5. Core Combat & Question Logic
-        // ==========================================
         function pickQuestionForRegion(rIdx) {
-            const pool = QUESTIONS
+            const regionPool = QUESTIONS
                 .map((q, idx) => ({ q, idx }))
                 .filter(item => item.q.region === rIdx);
 
-            let available = pool.filter(item => !state.usedQuestionIndices.includes(item.idx));
+            let available = regionPool.filter(item => !state.usedQuestionIndices.includes(item.idx));
             if (available.length === 0) {
-                // Reset pool for this region if all answered
-                state.usedQuestionIndices = state.usedQuestionIndices.filter(idx => QUESTIONS[idx].region !== rIdx);
-                available = pool;
+                state.usedQuestionIndices = state.usedQuestionIndices.filter(
+                    usedIdx => QUESTIONS[usedIdx]?.region !== rIdx
+                );
+                available = regionPool;
             }
 
             const chosen = available[Math.floor(Math.random() * available.length)];
             state.usedQuestionIndices.push(chosen.idx);
             state.currentQuestion = chosen.q;
 
-            // Shuffle options while tracking correct answer
-            const mappedOpts = chosen.q.options.map((text, i) => ({
+            const mappedOpts = chosen.q.options.map((text, idx) => ({
                 text,
-                isCorrect: i === chosen.q.correct
+                isCorrect: idx === chosen.q.correct
             }));
             for (let i = mappedOpts.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
                 [mappedOpts[i], mappedOpts[j]] = [mappedOpts[j], mappedOpts[i]];
             }
+
             state.shuffledOptions = mappedOpts;
             state.eliminatedIndices = [];
+            state.hintUsed = false;
             state.answered = false;
+            hideTopBanner();
         }
 
         function spawnMonster(resetHp = true) {
+            clearAutoNextTimer();
             const m = getCurrentMonster();
             // Scale slightly with player level if re-farming
             const scale = 1 + (state.lv - 1) * 0.12;
@@ -1021,6 +1030,7 @@
 
         function selectRegion(rIdx) {
             if (state.regionIdx === rIdx) return;
+            clearAutoNextTimer();
             state.regionIdx = rIdx;
             state.monsterIdx = 0;
             state.critBuff = false;
@@ -1029,11 +1039,20 @@
             saveState();
         }
 
+        function clearAutoNextTimer() {
+            if (autoNextTimer) {
+                clearTimeout(autoNextTimer);
+                autoNextTimer = null;
+            }
+        }
+
         function submitAnswer(optIdx) {
             if (state.answered || state.eliminatedIndices.includes(optIdx)) return;
             state.answered = true;
+            clearAutoNextTimer();
 
             const chosen = state.shuffledOptions[optIdx];
+            const correctOpt = state.shuffledOptions.find(o => o.isCorrect);
             const rank = getRankInfo();
             const m = getCurrentMonster();
 
@@ -1046,7 +1065,6 @@
                 const damage = Math.round(rank.atk * comboBonus * critMult * variance);
 
                 state.monsterHp = Math.max(0, state.monsterHp - damage);
-                // Recover small MP on correct answer
                 state.mp = Math.min(rank.maxMp, state.mp + 8);
 
                 playTone(state.critBuff ? 'crit' : 'hit');
@@ -1057,14 +1075,31 @@
                     // Monster defeated!
                     state.exp += m.exp;
                     state.gold += m.gold;
-                    showFeedback(true, `🎉 擊敗了【${m.name}】！`, `造成 <strong>${damage}</strong> 點決定性傷害！獲得 <strong>+${m.exp} EXP</strong> 與 <strong>+${m.gold} 🪙</strong>。<br><div class="mt-2 pt-2 border-t border-emerald-500/30 text-emerald-100">${renderMathInString(state.currentQuestion.explanation)}</div>`, "挑戰下一位敵人 ➡️");
+                    showTopBanner(
+                        'success',
+                        `✅ 命中要害！擊敗了【${m.name}】（-${damage} 傷害）`,
+                        `<div class="text-emerald-200">獲得 <strong>+${m.exp} EXP</strong> 與 <strong>+${m.gold} 🪙</strong>！<br><span class="text-xs opacity-90">${renderMathInString(state.currentQuestion.explanation)}</span></div>`,
+                        false
+                    );
+                    logCombat(`🎉 擊敗 ${m.name}！即將進入下一關...`);
                 } else {
-                    showFeedback(true, `⚔️ 精準轉換！造成 ${damage} 點傷害！`, `連擊 ${state.combo}x 加成生效，並恢復 8 MP！<br><div class="mt-2 pt-2 border-t border-emerald-500/30 text-emerald-100">${renderMathInString(state.currentQuestion.explanation)}</div>`, "下一回合 ➡️");
+                    showTopBanner(
+                        'success',
+                        `✅ 命中要害！對【${m.name}】造成 ${damage} 點傷害！`,
+                        `<div class="text-emerald-200">連擊 <strong>${state.combo}x</strong> 加成生效，並恢復 8 MP！<br><span class="text-xs opacity-90">${renderMathInString(state.currentQuestion.explanation)}</span></div>`,
+                        false
+                    );
+                    logCombat(`⚔️ 精準轉換！造成 ${damage} 點傷害，準備下一回合...`);
                 }
 
                 checkLevelUp();
+
+                // Auto advance after a brief moment so player sees the hit & core formula
+                autoNextTimer = setTimeout(() => {
+                    nextTurn();
+                }, 2200);
             } else {
-                // Monster counter-attacks!
+                // Monster counter-attacks! Show full explanation at TOP and wait for user click!
                 state.combo = 0;
                 state.critBuff = false;
                 const monsterDmg = Math.round(16 + state.regionIdx * 8 + state.monsterIdx * 5);
@@ -1073,10 +1108,41 @@
                 playTone('hurt');
                 triggerHeroHurt(monsterDmg);
 
+                const comparisonHtml = `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 my-2">
+                        <div class="bg-rose-950/70 border border-rose-500/40 rounded-xl px-3 py-2">
+                            <div class="text-[11px] font-bold text-rose-300 mb-0.5">❌ 你的選擇：</div>
+                            <div class="text-rose-100 font-semibold">${renderMathInString(chosen.text)}</div>
+                        </div>
+                        <div class="bg-emerald-950/70 border border-emerald-500/40 rounded-xl px-3 py-2">
+                            <div class="text-[11px] font-bold text-emerald-300 mb-0.5">✔️ 正確答案：</div>
+                            <div class="text-emerald-100 font-semibold">${renderMathInString(correctOpt.text)}</div>
+                        </div>
+                    </div>
+                    <div class="bg-slate-950/75 border border-amber-400/30 rounded-xl p-3 text-slate-100">
+                        <div class="text-xs font-bold text-amber-300 mb-1">📖 完整詳解與驗算步驟（${state.currentQuestion.tag}）：</div>
+                        <div class="text-xs sm:text-sm leading-relaxed">${renderMathInString(state.currentQuestion.explanation)}</div>
+                    </div>
+                `;
+
                 if (state.hp === 0) {
-                    showFeedback(false, `💥 系統發散崩潰！受到 ${monsterDmg} 點致命傷害！`, `${renderMathInString(state.currentQuestion.explanation)}`, "緊急重啟系統 🔄");
+                    showTopBanner(
+                        'error',
+                        `💥 答錯了！系統穩定度歸零（-${monsterDmg} HP）`,
+                        comparisonHtml,
+                        true,
+                        "看懂詳解，緊急重啟系統 🔄"
+                    );
+                    logCombat("💥 系統崩潰！請先閱讀上方詳解後再點擊按鈕重啟。");
                 } else {
-                    showFeedback(false, `❌ 轉換失誤！受到 ${monsterDmg} 點反擊傷害！`, `${renderMathInString(state.currentQuestion.explanation)}`, "重整旗鼓再戰 ➡️");
+                    showTopBanner(
+                        'error',
+                        `❌ 答錯了！受到反擊傷害 -${monsterDmg} HP`,
+                        comparisonHtml,
+                        true,
+                        "看懂了，繼續下一題 ➔"
+                    );
+                    logCombat("⚠️ 轉換失誤！請仔細閱讀題目上方的完整詳解後再繼續。");
                 }
             }
 
@@ -1085,8 +1151,8 @@
         }
 
         function nextTurn() {
-            document.getElementById('feedbackPanel').classList.add('hidden');
-            document.getElementById('combatLogBar').classList.remove('hidden');
+            clearAutoNextTimer();
+            hideTopBanner();
 
             if (state.hp === 0) {
                 // Revive at current region start
@@ -1165,16 +1231,21 @@
                     skillMsg.textContent = "MP 不足 (需 15)！";
                     return;
                 }
-                const hintBox = document.getElementById('hintBox');
-                if (!hintBox.classList.contains('hidden')) {
-                    skillMsg.textContent = "已顯示提示！";
+                if (state.hintUsed) {
+                    skillMsg.textContent = "上方已顯示提示！";
                     return;
                 }
                 state.mp -= 15;
+                state.hintUsed = true;
                 playTone('skill');
-                hintBox.innerHTML = `<strong>📜 附錄A 公式提示：</strong> ${renderMathInString(state.currentQuestion.hint)}`;
-                hintBox.classList.remove('hidden');
-                skillMsg.textContent = "已啟動查表提示！";
+                showTopBanner(
+                    'hint',
+                    `💡 查表提示（${state.currentQuestion.tag}）`,
+                    `<div class="text-amber-100 font-medium">${renderMathInString(state.currentQuestion.hint)}</div>`,
+                    false
+                );
+                skillMsg.textContent = "已在題目上方展開提示！";
+                logCombat("🔍 發動【查表提示】：請對照題目上方的金色公式提示進行作答！");
             } else if (type === 'eliminate') {
                 if (state.mp < 25) {
                     skillMsg.textContent = "MP 不足 (需 25)！";
@@ -1189,10 +1260,10 @@
                 const wrongIndices = state.shuffledOptions
                     .map((o, idx) => (!o.isCorrect ? idx : -1))
                     .filter(idx => idx !== -1);
-                // Shuffle wrong indices and eliminate 2
                 wrongIndices.sort(() => Math.random() - 0.5);
                 state.eliminatedIndices = wrongIndices.slice(0, 2);
                 skillMsg.textContent = "初值定理排除 2 項！";
+                logCombat("⚖️ 發動【初值定理驗算】：已自動剔除 2 個不合理的選項！");
             } else if (type === 'crit') {
                 if (state.mp < 20) {
                     skillMsg.textContent = "MP 不足 (需 20)！";
@@ -1206,6 +1277,7 @@
                 state.critBuff = true;
                 playTone('skill');
                 skillMsg.textContent = "s域暴擊斬準備就緒！";
+                logCombat("⚡ 發動【s域暴擊斬】：下次答對將造成 200% 毀滅性傷害！");
             }
 
             renderAll();
@@ -1257,39 +1329,60 @@
         }
 
         function triggerHeroHurt(dmg) {
-            const heroBox = document.getElementById('heroAvatarBox');
-            heroBox.classList.remove('animate-hit');
-            void heroBox.offsetWidth;
-            heroBox.classList.add('animate-hit');
-
+            const box = document.getElementById('heroAvatarBox');
+            if (box) {
+                box.classList.remove('animate-hit');
+                void box.offsetWidth;
+                box.classList.add('animate-hit');
+            }
             const layer = document.getElementById('damageLayer');
-            const popup = document.createElement('div');
-            popup.className = 'damage-popup font-black text-rose-500 text-2xl drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]';
-            popup.textContent = `系統受損 -${dmg} HP`;
-            layer.appendChild(popup);
-            setTimeout(() => popup.remove(), 1100);
+            if (layer) {
+                const popup = document.createElement('div');
+                popup.className = 'damage-popup font-black text-rose-500 text-xl drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]';
+                popup.innerHTML = `勇者受創 -${dmg} HP`;
+                layer.appendChild(popup);
+                setTimeout(() => popup.remove(), 1100);
+            }
         }
 
-        function showFeedback(isSuccess, title, bodyHtml, btnText) {
-            const panel = document.getElementById('feedbackPanel');
-            const titleEl = document.getElementById('feedbackTitle');
-            const bodyEl = document.getElementById('feedbackBody');
-            const nextBtn = document.getElementById('nextBtn');
+        function showTopBanner(mode, title, bodyHtml, showNextBtn, btnText = "看懂了，繼續下一題 ➔") {
+            const panel = document.getElementById('topBannerPanel');
+            const titleEl = document.getElementById('topBannerTitle');
+            const bodyEl = document.getElementById('topBannerBody');
+            const nextBtn = document.getElementById('topNextBtn');
 
-            document.getElementById('combatLogBar').classList.add('hidden');
-            panel.classList.remove('hidden', 'bg-emerald-950/60', 'border-emerald-500/60', 'bg-rose-950/60', 'border-rose-500/60');
+            panel.classList.remove(
+                'hidden',
+                'bg-amber-950/85', 'border-amber-400',
+                'bg-emerald-950/85', 'border-emerald-400',
+                'bg-rose-950/90', 'border-rose-400'
+            );
 
-            if (isSuccess) {
-                panel.classList.add('bg-emerald-950/60', 'border-emerald-500/60');
-                titleEl.className = 'font-black text-base text-emerald-300 flex items-center gap-1.5';
-            } else {
-                panel.classList.add('bg-rose-950/60', 'border-rose-500/60');
-                titleEl.className = 'font-black text-base text-rose-300 flex items-center gap-1.5';
+            if (mode === 'hint') {
+                panel.classList.add('bg-amber-950/85', 'border-amber-400');
+                titleEl.className = 'font-black text-sm sm:text-base text-amber-300 flex items-center gap-1.5';
+            } else if (mode === 'success') {
+                panel.classList.add('bg-emerald-950/85', 'border-emerald-400');
+                titleEl.className = 'font-black text-sm sm:text-base text-emerald-300 flex items-center gap-1.5';
+            } else if (mode === 'error') {
+                panel.classList.add('bg-rose-950/90', 'border-rose-400');
+                titleEl.className = 'font-black text-sm sm:text-base text-rose-300 flex items-center gap-1.5';
             }
 
             titleEl.innerHTML = title;
             bodyEl.innerHTML = bodyHtml;
-            nextBtn.textContent = btnText;
+
+            if (showNextBtn) {
+                nextBtn.textContent = btnText;
+                nextBtn.classList.remove('hidden');
+            } else {
+                nextBtn.classList.add('hidden');
+            }
+        }
+
+        function hideTopBanner() {
+            const panel = document.getElementById('topBannerPanel');
+            if (panel) panel.classList.add('hidden');
         }
 
         function logCombat(msg) {
@@ -1360,10 +1453,6 @@
             document.getElementById('qTag').textContent = q.tag;
             document.getElementById('comboBadge').textContent = `🔥 連擊 Combo: ${state.combo}`;
             document.getElementById('questionText').innerHTML = renderMathInString(q.prompt);
-
-            if (!state.answered) {
-                document.getElementById('hintBox').classList.add('hidden');
-            }
 
             const labels = ['A', 'B', 'C', 'D'];
             const optsGrid = document.getElementById('optionsGrid');
@@ -1442,17 +1531,17 @@
         }
 
         function executeReset() {
+            clearAutoNextTimer();
             document.getElementById('eventConfirmBtn').classList.remove('hidden');
             closeEventModal();
             localStorage.removeItem('laplace_rpg_save_v1');
             state = {
                 lv: 1, exp: 0, hp: 100, mp: 60, gold: 30, combo: 0,
                 regionIdx: 0, monsterIdx: 0, monsterHp: 55, monsterMaxHp: 55,
-                critBuff: false, answered: false, currentQuestion: null,
+                critBuff: false, hintUsed: false, answered: false, currentQuestion: null,
                 shuffledOptions: [], usedQuestionIndices: [], eliminatedIndices: []
             };
-            document.getElementById('feedbackPanel').classList.add('hidden');
-            document.getElementById('combatLogBar').classList.remove('hidden');
+            hideTopBanner();
             spawnMonster(true);
             logCombat("🔄 進度已重置，歡迎重新踏上 s 域勇者之路！");
         }
