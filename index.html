@@ -1,1561 +1,1541 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>s域勇者：拉普拉斯轉換大冒險</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- KaTeX for Math Rendering -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-    
-    <style>
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif;
-            background-color: #0b1120;
-            background-image: 
-                radial-gradient(circle at 15% 50%, rgba(14, 165, 233, 0.08) 0%, transparent 45%),
-                radial-gradient(circle at 85% 30%, rgba(245, 158, 11, 0.08) 0%, transparent 45%),
-                linear-gradient(to right, rgba(30, 41, 59, 0.3) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(30, 41, 59, 0.3) 1px, transparent 1px);
-            background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
-            color: #f8fafc;
-            overflow-x: hidden;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>s域勇者：拉普拉斯轉換大冒險</title>
+  <style>
+    :root {
+      --bg-dark: #0b1120;
+      --bg-card: #111827;
+      --bg-panel: #1e293b;
+      --border: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --cyan: #38bdf8;
+      --indigo: #818cf8;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --purple: #c084fc;
+    }
 
-        .font-mono-code {
-            font-family: 'JetBrains Mono', monospace;
-        }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-        /* Animations */
-        @keyframes floatIdle {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-8px); }
-        }
-        .animate-float {
-            animation: floatIdle 2.8s ease-in-out infinite;
-        }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #172554 0%, var(--bg-dark) 55%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.6;
+      padding-bottom: 40px;
+    }
 
-        @keyframes hitShake {
-            0%, 100% { transform: translateX(0); filter: brightness(1); }
-            20% { transform: translateX(-10px) rotate(-3deg); filter: brightness(2) saturate(2); }
-            40% { transform: translateX(10px) rotate(3deg); }
-            60% { transform: translateX(-8px); }
-            80% { transform: translateX(8px); }
-        }
-        .animate-hit {
-            animation: hitShake 0.45s cubic-bezier(.36,.07,.19,.97) both;
-        }
+    /* Native Math Formatting (Zero External Dependencies) */
+    .math {
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+      gap: 2px;
+      letter-spacing: 0.02em;
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 4px;
+      font-size: 0.92em;
+      line-height: 1.15;
+    }
+    .frac .num {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 4px 2px;
+      text-align: center;
+    }
+    .frac .den {
+      padding: 2px 4px 0;
+      text-align: center;
+    }
+    sup, sub {
+      font-size: 0.75em;
+      line-height: 0;
+    }
+    .laplace-sym {
+      font-family: "Times New Roman", serif;
+      font-style: italic;
+      font-weight: bold;
+      margin-right: 1px;
+    }
 
-        @keyframes attackLunge {
-            0% { transform: translateX(0) scale(1); }
-            40% { transform: translateX(28px) scale(1.1); }
-            100% { transform: translateX(0) scale(1); }
-        }
-        .animate-lunge {
-            animation: attackLunge 0.35s ease-out;
-        }
+    /* Header */
+    header {
+      background: rgba(15, 23, 42, 0.9);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(8px);
+    }
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      font-size: 28px;
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.3);
+    }
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #7dd3fc, #c4b5fd);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-tool {
+      background: var(--bg-panel);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-tool:hover {
+      border-color: var(--cyan);
+      background: #273549;
+    }
+    .btn-tool.highlight {
+      border-color: rgba(251, 191, 36, 0.5);
+      color: var(--amber);
+    }
 
-        @keyframes damageFloat {
-            0% { opacity: 1; transform: translateY(0) scale(0.8); }
-            30% { opacity: 1; transform: translateY(-25px) scale(1.25); }
-            100% { opacity: 0; transform: translateY(-65px) scale(1); }
-        }
-        .damage-popup {
-            animation: damageFloat 1.1s ease-out forwards;
-            pointer-events: none;
-        }
+    /* Container */
+    .container {
+      max-width: 1120px;
+      margin: 20px auto 0;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 880px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
 
-        @keyframes pulseGlow {
-            0%, 100% { box-shadow: 0 0 12px rgba(56, 189, 248, 0.35); }
-            50% { box-shadow: 0 0 24px rgba(56, 189, 248, 0.7); }
-        }
-        .glow-cyan {
-            animation: pulseGlow 2.5s infinite;
-        }
+    /* Cards */
+    .card {
+      background: rgba(17, 24, 39, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--cyan);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
 
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #0f172a; 
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #334155; 
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #475569; 
-        }
+    /* Hero Stats */
+    .hero-profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .hero-avatar {
+      font-size: 36px;
+      width: 58px;
+      height: 58px;
+      background: linear-gradient(135deg, #1e293b, #312e81);
+      border: 2px solid var(--indigo);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hero-rank {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--amber);
+      background: rgba(251, 191, 36, 0.14);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-top: 2px;
+    }
 
-        .katex { font-size: 1.08em; }
-    </style>
+    .stat-row {
+      margin-bottom: 10px;
+    }
+    .stat-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      margin-bottom: 4px;
+      color: var(--text-muted);
+    }
+    .stat-label strong {
+      color: var(--text-main);
+    }
+    .bar-track {
+      width: 100%;
+      height: 10px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+    }
+    .bar-fill {
+      height: 100%;
+      transition: width 0.35s ease;
+    }
+    .bar-hp { background: linear-gradient(90deg, #10b981, #34d399); }
+    .bar-mp { background: linear-gradient(90deg, #0284c7, #38bdf8); }
+    .bar-exp { background: linear-gradient(90deg, #d97706, #fbbf24); }
+    .bar-boss { background: linear-gradient(90deg, #e11d48, #fb7185); }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+    }
+    .metric-box {
+      background: var(--bg-panel);
+      padding: 8px 4px;
+      border-radius: 10px;
+    }
+    .metric-box span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+    .metric-box strong {
+      font-size: 1rem;
+      color: var(--cyan);
+    }
+
+    /* Region Selector */
+    .region-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .region-btn {
+      text-align: left;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .region-btn:hover {
+      border-color: var(--cyan);
+    }
+    .region-btn.active {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.2), rgba(99, 102, 241, 0.2));
+      border-color: var(--cyan);
+    }
+    .region-btn .r-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: flex;
+      justify-content: space-between;
+    }
+    .region-btn .r-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Battle Arena */
+    .monster-stage {
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.75) 0%, rgba(15, 23, 42, 0.9) 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .monster-info {
+      flex: 1;
+    }
+    .monster-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(244, 63, 94, 0.18);
+      color: var(--rose);
+      margin-bottom: 4px;
+    }
+    .monster-name {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .monster-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+    .monster-sprite {
+      font-size: 62px;
+      width: 96px;
+      height: 96px;
+      background: rgba(15, 23, 42, 0.7);
+      border: 2px solid rgba(251, 113, 133, 0.35);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      transition: transform 0.15s;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px) rotate(-4deg); }
+      75% { transform: translateX(8px) rotate(4deg); }
+    }
+    .anim-hit {
+      animation: shake 0.32s ease;
+      border-color: var(--amber) !important;
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.5);
+    }
+
+    /* Top Feedback & Hint Banner (Positioned ABOVE Question) */
+    #topBannerPanel {
+      display: none;
+      margin-bottom: 14px;
+      border-radius: 12px;
+      padding: 14px 16px;
+      animation: fadeIn 0.2s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .banner-hint {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1.5px solid rgba(251, 191, 36, 0.65);
+      color: #fef3c7;
+    }
+    .banner-wrong {
+      background: rgba(225, 29, 72, 0.15);
+      border: 1.5px solid rgba(251, 113, 133, 0.75);
+      color: #ffe4e6;
+    }
+    .banner-correct {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1.5px solid rgba(52, 211, 153, 0.7);
+      color: #d1fae5;
+    }
+    .banner-header {
+      font-weight: 800;
+      font-size: 0.96rem;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 10px 0;
+    }
+    @media (max-width: 600px) {
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .compare-box {
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+    .compare-user {
+      background: rgba(225, 29, 72, 0.22);
+      border: 1px solid rgba(251, 113, 133, 0.45);
+    }
+    .compare-ans {
+      background: rgba(16, 185, 129, 0.22);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+    }
+    .exp-detail {
+      background: rgba(15, 23, 42, 0.65);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: #f1f5f9;
+      border-left: 3px solid var(--amber);
+      margin-top: 8px;
+    }
+    .btn-next-q {
+      margin-top: 12px;
+      background: linear-gradient(90deg, #f59e0b, #d97706);
+      color: #0f172a;
+      font-weight: 800;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.92rem;
+      transition: transform 0.1s;
+    }
+    .btn-next-q:hover {
+      transform: scale(1.02);
+    }
+
+    /* Question Box */
+    .question-box {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .q-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--cyan);
+      margin-bottom: 8px;
+    }
+    .q-text {
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    /* Options Grid */
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 640px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .opt-btn {
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border);
+      color: var(--text-main);
+      padding: 13px 15px;
+      border-radius: 12px;
+      text-align: left;
+      font-size: 0.98rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.15s;
+    }
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--cyan);
+      background: #26354d;
+      transform: translateY(-1px);
+    }
+    .opt-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.78;
+    }
+    .opt-btn.eliminated {
+      opacity: 0.25;
+      text-decoration: line-through;
+    }
+    .opt-btn.opt-correct {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: var(--emerald);
+    }
+    .opt-btn.opt-wrong {
+      background: rgba(225, 29, 72, 0.22);
+      border-color: var(--rose);
+    }
+    .opt-tag {
+      background: rgba(148, 163, 184, 0.18);
+      color: var(--cyan);
+      font-weight: 800;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 0.85rem;
+    }
+
+    /* Skills Bar */
+    .skills-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .skill-btn {
+      flex: 1;
+      min-width: 140px;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid #475569;
+      color: var(--text-main);
+      padding: 9px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.83rem;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: all 0.15s;
+    }
+    .skill-btn:hover:not(:disabled) {
+      border-color: var(--amber);
+      background: #293548;
+    }
+    .skill-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .skill-cost {
+      font-size: 0.72rem;
+      color: var(--cyan);
+      margin-top: 2px;
+    }
+    .skill-btn.crit-active {
+      border-color: var(--rose);
+      background: rgba(225, 29, 72, 0.25);
+      box-shadow: 0 0 12px rgba(244, 63, 94, 0.35);
+    }
+
+    /* Battle Log */
+    .battle-log {
+      margin-top: 14px;
+      background: #090d16;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 10px 12px;
+      max-height: 110px;
+      overflow-y: auto;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .battle-log div {
+      margin-bottom: 3px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 760px;
+      width: 100%;
+      max-height: 86vh;
+      overflow-y: auto;
+      padding: 20px;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .close-btn {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    table.ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+    }
+    table.ref-table th, table.ref-table td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: center;
+    }
+    table.ref-table th {
+      background: var(--bg-panel);
+      color: var(--cyan);
+    }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between select-none">
+<body>
 
-    <!-- Top Navigation / Status HUD -->
-    <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-700/80 sticky top-0 z-30 shadow-lg">
-        <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
-            <!-- Brand & Title -->
-            <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-700 flex items-center justify-center font-bold text-white shadow-md border border-cyan-300/40 text-lg">
-                    𝓛
-                </div>
-                <div>
-                    <h1 class="font-black text-base sm:text-lg tracking-wide bg-gradient-to-r from-cyan-300 via-sky-200 to-amber-300 bg-clip-text text-transparent">
-                        s域勇者：拉普拉斯轉換大冒險
-                    </h1>
-                    <p class="text-[11px] text-slate-400 hidden sm:block">DOF LAB 工程數學(一) 第3章 RPG 實戰演練</p>
-                </div>
-            </div>
-
-            <!-- Action Controls -->
-            <div class="flex items-center gap-2">
-                <button onclick="openFormulaModal()" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-300 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition active:scale-95">
-                    <span>📜</span>
-                    <span>附錄A 轉換表</span>
-                </button>
-                <button onclick="toggleSound()" id="soundBtn" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-sm transition active:scale-95" title="音效開關">
-                    🔊
-                </button>
-                <button onclick="resetGameConfirm()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-950/60 border border-slate-600 hover:border-rose-500/50 text-slate-300 hover:text-rose-300 text-xs transition active:scale-95">
-                    重置進度
-                </button>
-            </div>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">⚡</div>
+        <div>
+          <h1>s域勇者：拉普拉斯轉換大冒險</h1>
+          <p>工程數學(一) 第3章 實戰訓練 RPG（Part I – III 完整收錄）</p>
         </div>
-    </header>
-
-    <!-- Main Game Container -->
-    <main class="max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 flex-1 flex flex-col gap-4">
-
-        <!-- Hero Status & Map Selector Bar -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
-            <!-- Hero Card (7 cols) -->
-            <div class="lg:col-span-7 bg-slate-900/85 border border-slate-700/80 rounded-2xl p-3.5 sm:p-4 shadow-xl flex flex-col justify-between gap-3">
-                <div class="flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-3">
-                        <div id="heroAvatarBox" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-slate-800 to-cyan-950 border-2 border-cyan-400/60 flex items-center justify-center text-3xl sm:text-4xl shadow-inner relative">
-                            🧑‍💻
-                            <span id="heroLvBadge" class="absolute -bottom-2 -right-2 bg-amber-500 text-slate-950 font-black text-xs px-2 py-0.5 rounded-full border border-amber-200 shadow">
-                                Lv.1
-                            </span>
-                        </div>
-                        <div>
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <span id="heroTitle" class="font-bold text-base sm:text-lg text-cyan-300">s域見習實習生</span>
-                                <span class="text-xs px-2 py-0.5 rounded-full bg-slate-800 border border-slate-600 text-amber-300 font-mono-code">
-                                    ⚔️ ATK: <span id="heroAtk">25</span>
-                                </span>
-                                <span class="text-xs px-2 py-0.5 rounded-full bg-slate-800 border border-slate-600 text-yellow-400 font-mono-code">
-                                    🪙 <span id="heroGold">0</span>
-                                </span>
-                            </div>
-                            <p id="heroPerkText" class="text-xs text-slate-400 mt-0.5">被動天賦：線性疊加（基礎數學攻擊）</p>
-                        </div>
-                    </div>
-
-                    <!-- Heal / Shop quick button -->
-                    <button onclick="buyPotion()" class="px-3 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/50 text-emerald-300 text-xs font-bold flex flex-col items-center transition active:scale-95 shrink-0" title="消耗 30 金幣恢復 50% HP 與 MP">
-                        <span>🧪 能量補給</span>
-                        <span class="text-[10px] text-emerald-400/90 font-mono-code">30 🪙</span>
-                    </button>
-                </div>
-
-                <!-- HP / MP / EXP Bars -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-                    <!-- HP -->
-                    <div class="bg-slate-950/70 p-2 rounded-xl border border-slate-800">
-                        <div class="flex justify-between font-bold mb-1">
-                            <span class="text-rose-400">❤️ 系統穩定度 (HP)</span>
-                            <span id="hpText" class="font-mono-code text-slate-200">100 / 100</span>
-                        </div>
-                        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
-                            <div id="hpBar" class="h-full bg-gradient-to-r from-rose-600 to-rose-400 transition-all duration-300" style="width: 100%"></div>
-                        </div>
-                    </div>
-
-                    <!-- MP -->
-                    <div class="bg-slate-950/70 p-2 rounded-xl border border-slate-800">
-                        <div class="flex justify-between font-bold mb-1">
-                            <span class="text-sky-400">💧 算力魔力 (MP)</span>
-                            <span id="mpText" class="font-mono-code text-slate-200">60 / 60</span>
-                        </div>
-                        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
-                            <div id="mpBar" class="h-full bg-gradient-to-r from-blue-600 to-cyan-400 transition-all duration-300" style="width: 100%"></div>
-                        </div>
-                    </div>
-
-                    <!-- EXP -->
-                    <div class="bg-slate-950/70 p-2 rounded-xl border border-slate-800">
-                        <div class="flex justify-between font-bold mb-1">
-                            <span class="text-amber-400">⭐ 經驗值 (EXP)</span>
-                            <span id="expText" class="font-mono-code text-slate-200">0 / 100</span>
-                        </div>
-                        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
-                            <div id="expBar" class="h-full bg-gradient-to-r from-amber-600 to-yellow-400 transition-all duration-300" style="width: 0%"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- World Map Regions (5 cols) -->
-            <div class="lg:col-span-5 bg-slate-900/85 border border-slate-700/80 rounded-2xl p-3.5 sm:p-4 shadow-xl flex flex-col justify-between">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">🗺️ 選擇冒險區域（講義 Part I - III）</span>
-                    <span id="stageProgressBadge" class="text-xs font-mono-code text-cyan-300 bg-cyan-950/60 px-2 py-0.5 rounded-lg border border-cyan-700/50">
-                        第 1 / 3 關
-                    </span>
-                </div>
-                <div class="grid grid-cols-3 gap-2" id="regionButtons">
-                    <!-- Populated by JS -->
-                </div>
-                <p id="regionDesc" class="text-xs text-slate-400 mt-2 truncate">
-                    Part I (§0-§3)：定義、基本轉換表、線性性質與第一平移定理
-                </p>
-            </div>
-        </div>
-
-        <!-- Battle Arena & Question Console -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
-            
-            <!-- Left: Visual Battle Stage (5 cols) -->
-            <div class="lg:col-span-5 bg-gradient-to-b from-slate-900/90 to-slate-950/95 border border-slate-700/80 rounded-2xl p-4 shadow-2xl flex flex-col justify-between relative overflow-hidden min-h-[290px]">
-                <!-- Decorative Blueprint Grid & Pole Plot Overlay -->
-                <div class="absolute inset-0 opacity-15 pointer-events-none flex items-center justify-center">
-                    <svg viewBox="0 0 200 200" class="w-64 h-64 stroke-cyan-400 fill-none">
-                        <line x1="10" y1="100" x2="190" y2="100" stroke-width="1" stroke-dasharray="4 4"/>
-                        <line x1="100" y1="10" x2="100" y2="190" stroke-width="1" stroke-dasharray="4 4"/>
-                        <circle cx="100" cy="100" r="65" stroke-width="0.8"/>
-                        <text x="165" y="95" class="fill-cyan-400 text-[8px]">Re(s)</text>
-                        <text x="105" y="20" class="fill-cyan-400 text-[8px]">Im(s)</text>
-                    </svg>
-                </div>
-
-                <!-- Monster Header Info -->
-                <div class="relative z-10 bg-slate-900/80 backdrop-blur-sm border border-slate-700/70 rounded-xl p-3">
-                    <div class="flex items-center justify-between mb-1.5">
-                        <div class="flex items-center gap-2">
-                            <span id="monsterBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-300 border border-purple-500/40">
-                                小怪
-                            </span>
-                            <h2 id="monsterName" class="font-bold text-base sm:text-lg text-white">積分史萊姆</h2>
-                        </div>
-                        <span id="monsterHpText" class="font-mono-code text-xs font-bold text-rose-300">60 / 60</span>
-                    </div>
-                    <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
-                        <div id="monsterHpBar" class="h-full bg-gradient-to-r from-purple-600 via-rose-500 to-amber-500 transition-all duration-300" style="width: 100%"></div>
-                    </div>
-                    <p id="monsterTrait" class="text-xs text-slate-400 mt-1.5">特性：弱點是基本轉換表與瑕積分定義</p>
-                </div>
-
-                <!-- Monster Sprite & Floating Combat Text -->
-                <div class="relative z-10 flex-1 flex flex-col items-center justify-center my-3">
-                    <div id="damageLayer" class="absolute inset-0 flex items-center justify-center pointer-events-none z-20"></div>
-                    <div id="monsterSprite" class="text-7xl sm:text-8xl animate-float cursor-pointer transition-transform filter drop-shadow-[0_10px_15px_rgba(0,0,0,0.6)]" onclick="pokeMonster()">
-                        🟢
-                    </div>
-                    <div id="buffBanner" class="mt-2 hidden px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400 text-amber-300 text-xs font-bold animate-pulse">
-                        ⚡ s域暴擊斬已啟動！下次答對造成 200% 傷害！
-                    </div>
-                </div>
-
-                <!-- Engineer Skills Bar -->
-                <div class="relative z-10">
-                    <div class="text-[11px] font-bold text-slate-400 mb-1.5 flex justify-between">
-                        <span>🛠️ 工程師戰術技能（消耗 MP）</span>
-                        <span id="skillFeedback" class="text-cyan-300"></span>
-                    </div>
-                    <div class="grid grid-cols-3 gap-2">
-                        <button onclick="useSkill('hint')" id="skillHintBtn" class="p-2 rounded-xl bg-slate-800/90 hover:bg-cyan-950/80 border border-slate-600 hover:border-cyan-400 text-left transition active:scale-95 flex flex-col justify-between">
-                            <div class="flex items-center justify-between">
-                                <span class="text-sm">🔍</span>
-                                <span class="text-[10px] font-mono-code text-sky-400 font-bold">15 MP</span>
-                            </div>
-                            <div class="font-bold text-xs text-slate-100 mt-1">查表提示</div>
-                            <div class="text-[10px] text-slate-400 leading-tight">顯示對應公式</div>
-                        </button>
-
-                        <button onclick="useSkill('eliminate')" id="skillElimBtn" class="p-2 rounded-xl bg-slate-800/90 hover:bg-indigo-950/80 border border-slate-600 hover:border-indigo-400 text-left transition active:scale-95 flex flex-col justify-between">
-                            <div class="flex items-center justify-between">
-                                <span class="text-sm">⚖️</span>
-                                <span class="text-[10px] font-mono-code text-sky-400 font-bold">25 MP</span>
-                            </div>
-                            <div class="font-bold text-xs text-slate-100 mt-1">初值定理驗算</div>
-                            <div class="text-[10px] text-slate-400 leading-tight">排除 2 個錯誤</div>
-                        </button>
-
-                        <button onclick="useSkill('crit')" id="skillCritBtn" class="p-2 rounded-xl bg-slate-800/90 hover:bg-amber-950/80 border border-slate-600 hover:border-amber-400 text-left transition active:scale-95 flex flex-col justify-between">
-                            <div class="flex items-center justify-between">
-                                <span class="text-sm">⚡</span>
-                                <span class="text-[10px] font-mono-code text-sky-400 font-bold">20 MP</span>
-                            </div>
-                            <div class="font-bold text-xs text-slate-100 mt-1">s域暴擊斬</div>
-                            <div class="text-[10px] text-slate-400 leading-tight">下次傷害 ×2</div>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Right: Math Problem & Interactive Console (7 cols) -->
-            <div class="lg:col-span-7 bg-slate-900/90 border border-slate-700/80 rounded-2xl p-4 sm:p-5 shadow-2xl flex flex-col justify-between gap-3.5">
-                
-                <!-- Top Question Area (Includes Top Banner for Hints & Explanations) -->
-                <div class="space-y-3">
-                    <div class="flex items-center justify-between gap-2">
-                        <span id="qTag" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
-                            §1.1 定義與基本轉換
-                        </span>
-                        <span id="comboBadge" class="text-xs font-mono-code text-amber-300 font-bold">
-                            🔥 連擊 Combo: 0
-                        </span>
-                    </div>
-
-                    <!-- TOP FEEDBACK & HINT BANNER (Fixed above the Question Box) -->
-                    <div id="topBannerPanel" class="hidden rounded-2xl p-3.5 sm:p-4 border-2 shadow-lg transition-all">
-                        <div class="flex items-start justify-between gap-2 mb-1.5">
-                            <h3 id="topBannerTitle" class="font-black text-sm sm:text-base flex items-center gap-1.5"></h3>
-                            <button id="topNextBtn" onclick="nextTurn()" class="hidden px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm shadow-md transition active:scale-95 shrink-0">
-                                看懂了，繼續下一題 ➔
-                            </button>
-                        </div>
-                        <div id="topBannerBody" class="text-xs sm:text-sm leading-relaxed space-y-2"></div>
-                    </div>
-
-                    <!-- Question Box -->
-                    <div class="bg-slate-950/90 border border-slate-700/90 rounded-2xl p-4 sm:p-5 shadow-inner">
-                        <div id="questionText" class="text-base sm:text-lg font-semibold text-slate-100 leading-relaxed">
-                            題目載入中...
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 4 Answer Options -->
-                <div id="optionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <!-- Options injected by JS -->
-                </div>
-
-                <!-- Mini Battle Log Footer -->
-                <div id="combatLogBar" class="bg-slate-950/60 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-slate-400 flex items-center justify-between">
-                    <span id="combatLogText">💡 提示：善用右上角「附錄A 轉換表」或下方技能協助解題！</span>
-                    <span class="font-mono-code text-[11px] text-slate-500">DOF LAB</span>
-                </div>
-            </div>
-        </div>
-    </main>
-
-    <!-- Appendix A Formula Reference Modal -->
-    <div id="formulaModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-6">
-        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
-            <div class="px-5 py-3.5 bg-slate-800/90 border-b border-slate-700 flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <span class="text-xl">📜</span>
-                    <h2 class="font-black text-base sm:text-lg text-amber-300">附錄 A：拉普拉斯轉換隨身查表（考試附表）</h2>
-                </div>
-                <button onclick="closeFormulaModal()" class="w-8 h-8 rounded-xl bg-slate-700 hover:bg-rose-600 text-white font-bold flex items-center justify-center transition">✕</button>
-            </div>
-            
-            <div class="p-4 sm:p-6 overflow-y-auto space-y-6 text-xs sm:text-sm">
-                <!-- Basic Table -->
-                <div>
-                    <h3 class="font-bold text-cyan-300 mb-2 border-l-4 border-cyan-400 pl-2">1. 基本函數轉換表</h3>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        <table class="w-full border-collapse bg-slate-950/80 rounded-xl overflow-hidden border border-slate-800">
-                            <thead class="bg-slate-800/80 text-slate-300">
-                                <tr>
-                                    <th class="p-2 text-left border-b border-slate-700">$f(t)$</th>
-                                    <th class="p-2 text-left border-b border-slate-700">$F(s) = \mathcal{L}\{f(t)\}$</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-slate-800/80" id="appendixBasicLeft"></tbody>
-                        </table>
-                        <table class="w-full border-collapse bg-slate-950/80 rounded-xl overflow-hidden border border-slate-800">
-                            <thead class="bg-slate-800/80 text-slate-300">
-                                <tr>
-                                    <th class="p-2 text-left border-b border-slate-700">$f(t)$</th>
-                                    <th class="p-2 text-left border-b border-slate-700">$F(s) = \mathcal{L}\{f(t)\}$</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-slate-800/80" id="appendixBasicRight"></tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- Properties Table -->
-                <div>
-                    <h3 class="font-bold text-amber-300 mb-2 border-l-4 border-amber-400 pl-2">2. 核心運算性質表</h3>
-                    <table class="w-full border-collapse bg-slate-950/80 rounded-xl overflow-hidden border border-slate-800">
-                        <thead class="bg-slate-800/80 text-slate-300">
-                            <tr>
-                                <th class="p-2 text-left border-b border-slate-700">性質名稱</th>
-                                <th class="p-2 text-left border-b border-slate-700">時域 $f(t)$</th>
-                                <th class="p-2 text-left border-b border-slate-700">s域 $F(s)$</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-800/80" id="appendixProps"></tbody>
-                    </table>
-                </div>
-
-                <!-- AI Traps Quick Reminder -->
-                <div class="bg-rose-950/30 border border-rose-500/40 rounded-xl p-3.5">
-                    <h4 class="font-bold text-rose-300 mb-1">⚠️ 講義第9節提醒：AI 與考場最常犯的 4 大失誤</h4>
-                    <ul class="list-disc list-inside text-slate-300 space-y-1 text-xs">
-                        <li><strong>正負號陷阱：</strong>$\mathcal{L}\{e^{-4t}\} = \frac{1}{s+4}$（不是 $s-4$）。</li>
-                        <li><strong>配方常數除以 $\omega$：</strong>$\frac{s+3}{(s+1)^2+4} = \frac{s+1}{(s+1)^2+4} + \frac{2}{(s+1)^2+4} \leftrightarrow e^{-t}(\cos 2t + \sin 2t)$，常數項要除以 $\omega=2$！</li>
-                        <li><strong>第二平移第二形式：</strong>$\mathcal{L}\{g(t)u(t-a)\} = e^{-as}\mathcal{L}\{g(t+a)\}$，算 $\mathcal{L}\{t\,u(t-2)\}$ 記得把 $t$ 換成 $(t+2)$！</li>
-                        <li><strong>乘積不是直接相乘：</strong>$\mathcal{L}\{fg\} \neq F \cdot G$，時域相乘要用三角恆等式拆開，s域相乘對應時域摺積 $(f*g)(t)$。</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn-tool highlight" onclick="toggleAppendix(true)">📜 附錄 A 隨身轉換表</button>
+        <button class="btn-tool" id="soundBtn" onclick="toggleSound()">🔊 音效：開</button>
+        <button class="btn-tool" onclick="resetGameConfirm()">🔄 重置進度</button>
+      </div>
     </div>
+  </header>
 
-    <!-- Level Up / Victory / Defeat Overlay Modal -->
-    <div id="eventModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 hidden items-center justify-center p-4">
-        <div class="bg-slate-900 border-2 border-amber-400/70 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl transform transition-all">
-            <div id="eventIcon" class="text-6xl mb-3 animate-bounce">🎉</div>
-            <h2 id="eventTitle" class="text-2xl font-black text-amber-300 mb-2">等級提升！</h2>
-            <p id="eventDesc" class="text-sm text-slate-300 leading-relaxed mb-5"></p>
-            <button id="eventConfirmBtn" onclick="closeEventModal()" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-black text-base shadow-lg transition active:scale-95">
-                太棒了，繼續冒險！
-            </button>
+  <main class="container">
+    <!-- Left Sidebar: Hero & Map -->
+    <aside>
+      <div class="card" style="margin-bottom: 16px;">
+        <div class="card-title">
+          <span>🧙‍♂️ 工程師狀態</span>
+          <span id="heroLvBadge" style="color: var(--amber);">Lv.1</span>
         </div>
+        <div class="hero-profile">
+          <div class="hero-avatar">🧑‍🔬</div>
+          <div>
+            <div style="font-weight: 800; font-size: 1.02rem;">時域見習生</div>
+            <div class="hero-rank" id="heroRank">稱號：微分方程學徒</div>
+          </div>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat-label"><span>❤️ 專注力 (HP)</span><strong id="hpText">100 / 100</strong></div>
+          <div class="bar-track"><div class="bar-fill bar-hp" id="hpBar" style="width: 100%;"></div></div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-label"><span>💧 算力值 (MP)</span><strong id="mpText">60 / 60</strong></div>
+          <div class="bar-track"><div class="bar-fill bar-mp" id="mpBar" style="width: 100%;"></div></div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-label"><span>⭐ 經驗值 (EXP)</span><strong id="expText">0 / 100</strong></div>
+          <div class="bar-track"><div class="bar-fill bar-exp" id="expBar" style="width: 0%;"></div></div>
+        </div>
+
+        <div class="hero-metrics">
+          <div class="metric-box"><span>基礎攻擊</span><strong id="atkText">25</strong></div>
+          <div class="metric-box"><span>連擊 Combo</span><strong id="comboText">0</strong></div>
+          <div class="metric-box"><span>擊倒魔物</span><strong id="killsText">0</strong></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>🗺️ 討伐章節地圖</span></div>
+        <div class="region-list" id="regionList"></div>
+      </div>
+    </aside>
+
+    <!-- Right Main: Battle Arena -->
+    <section class="card">
+      <!-- Monster Stage -->
+      <div class="monster-stage">
+        <div class="monster-info">
+          <span class="monster-badge" id="monsterStageTag">Part I · 時域森林</span>
+          <div class="monster-name" id="monsterName">積分史萊姆</div>
+          <div class="monster-desc" id="monsterDesc">只會用定義做瑕積分的初階魔物，弱點是基本轉換表！</div>
+          <div class="stat-row" style="margin-bottom: 0; max-width: 340px;">
+            <div class="stat-label"><span>魔物血量</span><strong id="monsterHpText">60 / 60</strong></div>
+            <div class="bar-track"><div class="bar-fill bar-boss" id="monsterHpBar" style="width: 100%;"></div></div>
+          </div>
+        </div>
+        <div class="monster-sprite" id="monsterSprite">🟢</div>
+      </div>
+
+      <!-- TOP FEEDBACK & HINT PANEL (Placed directly ABOVE Question) -->
+      <div id="topBannerPanel"></div>
+
+      <!-- Question Box -->
+      <div class="question-box">
+        <div class="q-meta">
+          <span id="qSourceTag">題源：講義 §2.1 基本轉換表</span>
+          <span id="qRewardTag">獎勵：+35 EXP / +10 MP</span>
+        </div>
+        <div class="q-text" id="qText">載入題目中...</div>
+      </div>
+
+      <!-- Options -->
+      <div class="options-grid" id="optionsGrid"></div>
+
+      <!-- Tactical Skills -->
+      <div class="skills-bar">
+        <button class="skill-btn" id="skillHintBtn" onclick="useSkillHint()">
+          <span>🔍 查表提示（上方顯示）</span>
+          <span class="skill-cost">消耗 10 MP</span>
+        </button>
+        <button class="skill-btn" id="skillElimBtn" onclick="useSkillEliminate()">
+          <span>⚖️ 初值定理驗算（刪兩錯）</span>
+          <span class="skill-cost">消耗 15 MP</span>
+        </button>
+        <button class="skill-btn" id="skillCritBtn" onclick="useSkillCrit()">
+          <span>⚔️ s域暴擊斬（200%傷害）</span>
+          <span class="skill-cost">消耗 20 MP</span>
+        </button>
+      </div>
+
+      <!-- Battle Log -->
+      <div class="battle-log" id="battleLog"></div>
+    </section>
+  </main>
+
+  <!-- Appendix A Reference Modal -->
+  <div class="modal-backdrop" id="appendixModal" onclick="if(event.target===this) toggleAppendix(false)">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 style="color: var(--amber);">📜 附錄 A：拉普拉斯轉換隨身表 & 考場避坑指南</h3>
+        <button class="close-btn" onclick="toggleAppendix(false)">✕ 關閉</button>
+      </div>
+
+      <h4 style="color: var(--cyan); margin-bottom: 6px;">1. 基本函數轉換表</h4>
+      <table class="ref-table" id="basicTable"></table>
+
+      <h4 style="color: var(--cyan); margin-bottom: 6px;">2. 核心運算性質</h4>
+      <table class="ref-table" id="propTable"></table>
+
+      <div class="exp-detail">
+        <strong>⚠️ AI 與考場四大常見失誤提醒（講義 §9）：</strong><br>
+        1. <strong>正負號陷阱：</strong><span class="math"><span class="laplace-sym">L</span>{e<sup>-4t</sup>} = <span class="frac"><span class="num">1</span><span class="den">s + 4</span></span></span>，負號進分母要變加號！<br>
+        2. <strong>乘積無分配律：</strong><span class="math"><span class="laplace-sym">L</span>{fg} ≠ F·G</span>，遇到 <span class="math">sin<sup>2</sup>t</span> 須先用半角公式拆開。<br>
+        3. <strong>配方常數除以 ω：</strong>反轉換 <span class="math"><span class="frac"><span class="num">1</span><span class="den">(s+a)<sup>2</sup>+ω<sup>2</sup></span></span></span> 必須湊出分子 <span class="math">ω</span>，係數要除以 <span class="math">ω</span>。<br>
+        4. <strong>第二平移第二形式：</strong><span class="math"><span class="laplace-sym">L</span>{g(t)u(t-a)} = e<sup>-as</sup><span class="laplace-sym">L</span>{g(t+a)}</span>，別忘了把 <span class="math">t</span> 換成 <span class="math">t+a</span>！
+      </div>
     </div>
+  </div>
 
-    <script>
-        // ==========================================
-        // 1. Web Audio Synthesizer (No external files)
-        // ==========================================
-        let soundEnabled = true;
-        let audioCtx = null;
+  <script>
+    /* ========= 1. Audio Synthesizer (Zero External Files) ========= */
+    let soundEnabled = true;
+    let audioCtx = null;
 
-        function initAudio() {
-            if (!audioCtx) {
-                const AudioContext = window.AudioContext || window.webkitAudioContext;
-                if (AudioContext) audioCtx = new AudioContext();
-            }
-            if (audioCtx && audioCtx.state === 'suspended') {
-                audioCtx.resume();
-            }
+    function playTone(freq, type, duration, vol = 0.12) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function playSfx(kind) {
+      if (kind === "hit") {
+        playTone(520, "triangle", 0.12);
+        setTimeout(() => playTone(780, "sine", 0.18), 70);
+      } else if (kind === "crit") {
+        playTone(440, "sawtooth", 0.1);
+        setTimeout(() => playTone(660, "sawtooth", 0.12), 60);
+        setTimeout(() => playTone(990, "triangle", 0.25), 120);
+      } else if (kind === "hurt") {
+        playTone(190, "sawtooth", 0.22, 0.15);
+        setTimeout(() => playTone(140, "sawtooth", 0.28, 0.15), 100);
+      } else if (kind === "levelup") {
+        [523, 659, 784, 1046].forEach((f, i) => {
+          setTimeout(() => playTone(f, "triangle", 0.22, 0.14), i * 90);
+        });
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById("soundBtn").textContent = soundEnabled ? "🔊 音效：開" : "🔇 音效：關";
+    }
+
+    /* ========= 2. Curriculum Data (Aligned with Chapter 3 PDF) ========= */
+    const REGIONS = [
+      {
+        id: 0,
+        name: "Part I · 時域森林",
+        sub: "§0–§3 定義、基本表、第一平移與配方",
+        monsters: [
+          { name: "積分史萊姆", sprite: "🟢", maxHp: 60, desc: "考驗基本轉換表與正負號直覺的森林魔物。" },
+          { name: "指數哥布林", sprite: "👺", maxHp: 85, desc: "擅長製造 e^(-at) 正負號混淆陷阱。" },
+          { name: "配方石像鬼 [BOSS]", sprite: "🗿", maxHp: 120, desc: "守護森林出口的石像，必須完成二次式配方才能擊碎！" }
+        ]
+      },
+      {
+        id: 1,
+        name: "Part II · 代數峽谷",
+        sub: "§4–§5 微分定理、部分分式、初值/終值定理",
+        monsters: [
+          { name: "微分雙頭龍", sprite: "🐉", maxHp: 100, desc: "噴吐 y'' 與初始條件火焰，用微分定理一口氣吞下它！" },
+          { name: "重根幽靈", sprite: "👻", maxHp: 125, desc: "分母出現重極點與共振 t·sin(ωt) 的難纏幽靈。" },
+          { name: "共振暴君 [BOSS]", sprite: "👹", maxHp: 160, desc: "極點落在虛軸 ±iω 引起結構共振，唯有部分分式與終值定理能制伏！" }
+        ]
+      },
+      {
+        id: 2,
+        name: "Part III · 脈衝神殿",
+        sub: "§6–§8 單位步階、第二平移、脈衝、摺積與 H(s)",
+        monsters: [
+          { name: "延遲開關魔像", sprite: "🤖", maxHp: 130, desc: "在 t = a 瞬間切換外力的機關魔像，小心 g(t+a) 陷阱！" },
+          { name: "Dirac 脈衝騎士", sprite: "⚡", maxHp: 155, desc: "以瞬間敲擊 δ(t-a) 發動突襲的疾風騎士。" },
+          { name: "s域混沌霸主 [FINAL]", sprite: "👑", maxHp: 210, desc: "掌控轉移函數 H(s)、極點穩定性與摺積的最終魔王！" }
+        ]
+      }
+    ];
+
+    const QUESTIONS = [
+      // Region 0: Part I
+      {
+        region: 0,
+        source: "講義 §1.2 例1.2 / 題庫 C3-A01",
+        text: "求指數函數 <span class='math'>e<sup>-4t</sup></span> 的拉普拉斯轉換 <span class='math'><span class='laplace-sym'>L</span>{e<sup>-4t</sup>}</span> 及其收斂範圍：",
+        options: [
+          "<span class='math'><span class='frac'><span class='num'>1</span><span class='den'>s + 4</span></span> , s &gt; -4</span>",
+          "<span class='math'><span class='frac'><span class='num'>1</span><span class='den'>s - 4</span></span> , s &gt; 4</span>",
+          "<span class='math'><span class='frac'><span class='num'>s</span><span class='den'>s + 4</span></span> , s &gt; 0</span>",
+          "<span class='math'><span class='frac'><span class='num'>-4</span><span class='den'>s<sup>2</sup> + 16</span></span> , s &gt; -4</span>"
+        ],
+        answer: 0,
+        hint: "公式：<span class='math'><span class='laplace-sym'>L</span>{e<sup>at</sup>} = <span class='frac'><span class='num'>1</span><span class='den'>s - a</span></span></span>（<span class='math'>s &gt; a</span>）。這裡 <span class='math'>a = -4</span>，代入 <span class='math'>s - (-4)</span>！",
+        exp: "根據定義 <span class='math'><span class='laplace-sym'>L</span>{e<sup>at</sup>} = <span class='frac'><span class='num'>1</span><span class='den'>s - a</span></span></span>，令 <span class='math'>a = -4</span>，分母為 <span class='math'>s - (-4) = s + 4</span>，且收斂條件為 <span class='math'>s &gt; -4</span>。正負號是本章最常失誤處！"
+      },
+      {
+        region: 0,
+        source: "講義 §2.1 基本轉換表",
+        text: "下列關於 <span class='math'>sin(ωt)</span> 與 <span class='math'>cos(ωt)</span> 轉換分子的記憶口訣與結果，何者正確？",
+        options: [
+          "<span class='math'><span class='laplace-sym'>L</span>{cos(3t)} = <span class='frac'><span class='num'>s</span><span class='den'>s<sup>2</sup> + 9</span></span></span>（cos 分子是 s）",
+          "<span class='math'><span class='laplace-sym'>L</span>{cos(3t)} = <span class='frac'><span class='num'>3</span><span class='den'>s<sup>2</sup> + 9</span></span></span>（cos 分子是 ω）",
+          "<span class='math'><span class='laplace-sym'>L</span>{sin(3t)} = <span class='frac'><span class='num'>s</span><span class='den'>s<sup>2</sup> + 9</span></span></span>（sin 分子是 s）",
+          "<span class='math'><span class='laplace-sym'>L</span>{cos(3t)} = <span class='frac'><span class='num'>s</span><span class='den'>s<sup>2</sup> - 9</span></span></span>（分母為減號）"
+        ],
+        answer: 0,
+        hint: "用初值定理 <span class='math'>lim<sub>s→∞</sub> sF(s) = f(0)</span> 檢查：<span class='math'>cos(0) = 1 ≠ 0</span>，所以分子必須有 <span class='math'>s</span> 才能消掉！",
+        exp: "<span class='math'><span class='laplace-sym'>L</span>{cos(ωt)} = <span class='frac'><span class='num'>s</span><span class='den'>s<sup>2</sup> + ω<sup>2</sup></span></span></span>，而 <span class='math'><span class='laplace-sym'>L</span>{sin(ωt)} = <span class='frac'><span class='num'>ω</span><span class='den'>s<sup>2</sup> + ω<sup>2</sup></span></span></span>。分母為減號的是雙曲函數 <span class='math'>cosh / sinh</span>。"
+      },
+      {
+        region: 0,
+        source: "講義 §2.2 例2.2 / 題庫 C3-A02",
+        text: "求 <span class='math'><span class='laplace-sym'>L</span>{sin<sup>2</sup>t}</span> 的拉普拉斯轉換（提示：轉換沒有乘積公式）：",
+        options: [
+          "<span class='math'><span class='frac'><span class='num'>2</span><span class='den'>s(s<sup>2</sup> + 4)</span></span></span>",
+          "<span class='math'><span class='frac'><span class='num'>1</span><span class='den'>(s<sup>2</sup> + 1)<sup>2</sup></span></span></span>",
+          "<span class='math'><span class='frac'><span class='num'>s</span><span class='den'>s<sup>2</sup> + 4</span></span></span>",
+          "<span class='math'><span class='frac'><span class='num'>1</span><span class='den'>2s</span></span> + <span class='frac'><span class='num'>s</span><span class='den'>2(s<sup>2</sup> + 4)</span></span></span>"
+        ],
+        answer: 0,
+        hint: "先用三角半角公式：<span class='math'>sin<sup>2</sup>t = <span class='frac'><span class='num'>1 - cos(2t)</span><span class='den'>2</span></span></span>，再逐項查表通分。",
+        exp: "因為 <span class='math'><span class='laplace-sym'>L</span>{fg} ≠ F·G</span>，先利用半角公式化為 <span class='math'><span class='frac'><span class='num'>1</span><span class='den'>2</span></span> - <span class='frac'><span class='num'>1</span><span class='den'>2</span></span>cos(2t)</span>，轉換得 <span class='math'><span class='frac'><span class='num'>1</span><span class='den'>2s</span></span> - <span class='frac'><span class='num'>s</span><span class='den'>2(s<sup>2</sup>+4)</span></span> = <span class='frac'><span class='num'>(s<sup>2</sup>+4) - s<sup>2</sup></span><span class='den'>2s(s<sup>2</sup>+4)</span></span> = <span class='frac'><span class='num'>2</span><span class='den'>s(s<sup>2</sup>+4)</span></span></span>。"
+      },
+      {
+        region: 0,
+        source: "講義 §3.1 例3.1 第一平移定理",
+        text: "利用第一平移定理求 <span class='math'><span class='laplace-sym'>L</span>{e<sup>-2t</sup>cos(3t)}</span>：",
+        options: [
+          "<span class='math'><span class='frac'><span class='num'>s + 2</span><span class='den'>(s + 2)<sup>2</sup> + 9</span></span></span>",
+          "<span class='math'><span class='frac'><span class='num'>s</span><span class='den'>(s + 2)<sup>2</sup> + 9</span></span></span>",
+          "<span class='math'><span class='frac'><span class='num'>s - 2</span><span class='den'>(s - 2)<sup>2</sup> + 9</span></span></span>",
+          "<span class='math'><span class='frac'><span class='num'>3</span><span class='den'>(s + 2)<sup>2</sup> + 9</span></span></span>"
+        ],
+        answer: 0,
+        hint: "乘上 <span class='math'>e<sup>at</sup></span> 等於把式子中「所有的 <span class='math'>s</span>（包含分子）」都換成 <span class='math'>s - a</span>。",
+        exp: "<span class='math'>cos(3t)</span> 對應 <span class='math'><span class='frac'><span class='num'>s</span><span class='den'>s<sup>2</sup> + 9</span></span></span>；乘上 <span class='math'>e<sup>-2t</sup></span>（<span class='math'>a = -2</span>）後，分子與分母的 <span class='math'>s</span> 都要替換成 <span class='math'>s + 2</span>，得 <span class='math'><span class='frac'><span class='num'>s + 2</span><span class='den'>(s + 2)<sup>2</sup> + 9</span></span></span>。"
+      },
+      {
+        region: 0,
+        source: "講義 §3.2 例3.4 / 題庫 C3-A03",
+        text: "求反拉普拉斯轉換 <span class='math'><span class='laplace-sym'>L</span><sup>-1</sup>{<span class='frac'><span class='num'>s + 3</span><span class='den'>s<sup>2</sup> + 2s + 5</span></span>}</span>：",
+        options: [
+          "<span class='math'>e<sup>-t</sup>(cos 2t + sin 2t)</span>",
+          "<span class='math'>e<sup>-t</sup>(cos 2t + 3 sin 2t)</span>",
+          "<span class='math'>e<sup>-t</sup>(cos 2t + 2 sin 2t)</span>",
+          "<span class='math'>e<sup>t</sup>(cos 2t + sin 2t)</span>"
+        ],
+        answer: 0,
+        hint: "分母配方為 <span class='math'>(s + 1)<sup>2</sup> + 4</span>（<span class='math'>ω = 2</span>），分子拆成 <span class='math'>(s + 1) + 2</span>，常數項要除以 <span class='math'>ω = 2</span>！",
+        exp: "分母 <span class='math'>s<sup>2</sup>+2s+5 = (s+1)<sup>2</sup>+2<sup>2</sup></span>。分子 <span class='math'>s+3 = (s+1) + 1·2</span>，因此拆成 <span class='math'><span class='frac'><span class='num'>s+1</span><span class='den'>(s+1)<sup>2</sup>+4</span></span> + 1·<span class='frac'><span class='num'>2</span><span class='den'>(s+1)<sup>2</sup>+4</span></span></span>，反轉換為 <span class='math'>e<sup>-t</sup>(cos 2t + sin 2t)</span>。"
+      },
+      {
+        region: 0,
+        source: "講義 §3.3 極點與時域行為",
+        text: "若系統在 s 平面的極點位置為共軛複數 <span class='math'>s = -1 ± 3i</span>，其時域響應屬於哪種型態？",
+        options: [
+          "衰減振盪（欠阻尼，穩定）",
+          "等幅振盪（無阻尼，臨界穩定）",
+          "指數發散（不穩定）",
+          "純指數衰減（過阻尼，無振盪）"
+        ],
+        answer: 0,
+        hint: "口訣：極點的「實部」管衰減或成長，「虛部」管振盪頻率。",
+        exp: "實部 <span class='math'>-1 &lt; 0</span> 位於左半平面，代表有 <span class='math'>e<sup>-t</sup></span> 衰減包絡；虛部 <span class='math'>±3i</span> 代表以角頻率 <span class='math'>ω = 3</span> 振盪，合起來即為衰減振盪（欠阻尼）。"
+      },
+
+      // Region 1: Part II
+      {
+        region: 1,
+        source: "講義 §4.1 微分定理",
+        text: "已知 <span class='math'><span class='laplace-sym'>L</span>{y(t)} = Y(s)</span>，則二階導數 <span class='math'><span class='laplace-sym'>L</span>{y''(t)}</span> 的轉換式為何？",
+        options: [
+          "<span class='math'>s<sup>2</sup>Y(s) - s·y(0) - y'(0)</span>",
+          "<span class='math'>s<sup>2</sup>Y(s) - y(0) - s·y'(0)</span>",
+          "<span class='math'>s<sup>2</sup>Y(s) + s·y(0) + y'(0)</span>",
+          "<span class='math'><span class='frac'><span class='num'>Y(s)</span><span class='den'>s<sup>2</sup></span></span> - y(0)</span>"
+        ],
+        answer: 0,
+        hint: "口訣：微分一次乘 <span class='math'>s</span> 減初值；二階微分則是 <span class='math'>s</span> 的次方由高到低遞減。",
+        exp: "由分部積分連續推導兩次可得：<span class='math'><span class='laplace-sym'>L</span>{y''(t)} = s<sup>2</sup>Y(s) - s·y(0) - y'(0)</span>，這讓初始條件在第一步就被直接帶入代數方程中。"
+      },
+      {
+        region: 1,
+        source: "講義 §4.2 例4.2 RC 充電",
+        text: "RC 充電電路方程 <span class='math'>0.5 v<sub>C</sub>' + v<sub>C</sub> = 10</span>，初始電壓 <span class='math'>v<sub>C</sub>(0) = 2</span>，則 <span class='math'>V<sub>C</sub>(s)</span> 為何？",
+        options: [
+          "<span class='math'><span class='frac'><span class='num'>2s + 20</span><span class='den'>s(s + 2)</span></span></span>",
+          "<span class='math'><span class='frac'><span class='num'>20</span><span class='den'>s(s + 2)</span></span></span>",
+          "<span class='math'><span class='frac'><span class='num'>2s + 10</span><span class='den'>s(s + 2)</span></span></span>",
+          "<span class='math'><span class='frac'><span class='num'>10</span><span class='den'>s + 2</span></span> + 2</span>"
+        ],
+        answer: 0,
+        hint: "先同乘 2 化為 <span class='math'>v<sub>C</sub>' + 2v<sub>C</sub> = 20</span>，兩邊取轉換得 <span class='math'>[sV<sub>C</sub> - 2] + 2V<sub>C</sub> = <span class='frac'><span class='num'>20</span><span class='den'>s</span></span></span>。",
+        exp: "整理方程：<span class='math'>(s + 2)V<sub>C</sub>(s) = <span class='frac'><span class='num'>20</span><span class='den'>s</span></span> + 2 = <span class='frac'><span class='num'>2s + 20</span><span class='den'>s</span></span></span>，因此 <span class='math'>V<sub>C</sub>(s) = <span class='frac'><span class='num'>2s + 20</span><span class='den'>s(s + 2)</span></span></span>。可用初值定理 <span class='math'>lim<sub>s→∞</sub> sV<sub>C</sub> = 2</span> 驗算無誤！"
+      },
+      {
+        region: 1,
+        source: "講義 §5.1 例5.1 遮蓋法",
+        text: "用遮蓋法拆解 <span class='math'><span class='frac'><span class='num'>s + 4</span><span class='den'>(s - 2)(s + 1)</span></span> = <span class='frac'><span class='num'>A</span><span class='den'>s - 2</span></span> + <span class='frac'><span class='num'>B</span><span class='den'>s + 1</span></span></span>，係數 <span class='math'>A</span> 與 <span class='math'>B</span> 分別為：",
+        options: [
+          "<span class='math'>A = 2 , B = -1</span>",
+          "<span class='math'>A = -2 , B = 1</span>",
+          "<span class='math'>A = 1 , B = 2</span>",
+          "<span class='math'>A = 3 , B = -2</span>"
+        ],
+        answer: 0,
+        hint: "求 <span class='math'>A</span> 時遮住 <span class='math'>(s - 2)</span> 並代入 <span class='math'>s = 2</span>；求 <span class='math'>B</span> 時遮住 <span class='math'>(s + 1)</span> 並代入 <span class='math'>s = -1</span>。",
+        exp: "遮住 <span class='math'>(s - 2)</span> 代 <span class='math'>s = 2</span> 得 <span class='math'>A = <span class='frac'><span class='num'>2 + 4</span><span class='den'>2 + 1</span></span> = 2</span>；遮住 <span class='math'>(s + 1)</span> 代 <span class='math'>s = -1</span> 得 <span class='math'>B = <span class='frac'><span class='num'>-1 + 4</span><span class='den'>-1 - 2</span></span> = -1</span>。驗算：<span class='math'>A + B = 1</span>（分子 s 項係數）完全吻合！"
+      },
+      {
+        region: 1,
+        source: "講義 §5.1 部分分式假分式處理",
+        text: "遇到假分式 <span class='math'>F(s) = <span class='frac'><span class='num'>s<sup>2</sup> + 3s + 3</span><span class='den'>s<sup>2</sup> + 3s + 2</span></span></span> 求反轉換時，第一步應該怎麼做？",
+        options: [
+          "先做長除法分離出常數 1，反轉換會出現脈衝 δ(t)",
+          "直接用遮蓋法拆成 A/(s+1) + B/(s+2)",
+          "分子分母同時除以 s<sup>2</sup> 再查表",
+          "直接套用終值定理求穩態值"
+        ],
+        answer: 0,
+        hint: "分子最高次方 ≥ 分母最高次方時稱為「假分式」，不可直接拆部分分式！",
+        exp: "假分式必須先長除：<span class='math'><span class='frac'><span class='num'>s<sup>2</sup>+3s+3</span><span class='den'>s<sup>2</sup>+3s+2</span></span> = 1 + <span class='frac'><span class='num'>1</span><span class='den'>(s+1)(s+2)</span></span></span>。其中的常數 1 反轉換為 Dirac 脈衝函數 <span class='math'>δ(t)</span>，若漏掉長除就會少一項！"
+      },
+      {
+        region: 1,
+        source: "講義 §5.2 例5.6 / §5.4 共振",
+        text: "解無阻尼受迫振動 <span class='math'>y'' + 4y = cos(2t)</span>，<span class='math'>y(0) = y'(0) = 0</span> 時，s 域出現重極點 <span class='math'>Y(s) = <span class='frac'><span class='num'>s</span><span class='den'>(s<sup>2</sup> + 4)<sup>2</sup></span></span></span>，其時域解為：",
+        options: [
+          "<span class='math'>y(t) = <span class='frac'><span class='num'>1</span><span class='den'>4</span></span> t sin(2t)</span>（共振現象）",
+          "<span class='math'>y(t) = <span class='frac'><span class='num'>1</span><span class='den'>4</span></span> sin(2t)</span>（等幅振盪）",
+          "<span class='math'>y(t) = <span class='frac'><span class='num'>1</span><span class='den'>4</span></span> t cos(2t)</span>",
+          "<span class='math'>y(t) = e<sup>-2t</sup> sin(2t)</span>"
+        ],
+        answer: 0,
+        hint: "查運算性質：<span class='math'><span class='laplace-sym'>L</span>{t sin(ωt)} = <span class='frac'><span class='num'>2ωs</span><span class='den'>(s<sup>2</sup> + ω<sup>2</sup>)<sup>2</sup></span></span></span>，這裡 <span class='math'>ω = 2</span>。",
+        exp: "外力頻率與自然頻率皆為 2，造成 s 域重極點 <span class='math'>±2i</span>。由 <span class='math'><span class='laplace-sym'>L</span>{t sin(2t)} = <span class='frac'><span class='num'>4s</span><span class='den'>(s<sup>2</sup>+4)<sup>2</sup></span></span></span> 可知，<span class='math'>Y(s) = <span class='frac'><span class='num'>1</span><span class='den'>4</span></span> · <span class='frac'><span class='num'>4s</span><span class='den'>(s<sup>2</sup>+4)<sup>2</sup></span></span></span> 反轉換為 <span class='math'><span class='frac'><span class='num'>1</span><span class='den'>4</span></span>t sin(2t)</span>，振幅隨時間線性發散。"
+      },
+      {
+        region: 1,
+        source: "講義 §5.3 初值與終值定理",
+        text: "關於終值定理 <span class='math'>f(∞) = lim<sub>s→0</sub> sF(s)</span> 的使用限制，下列敘述何者正確？",
+        options: [
+          "sF(s) 的所有極點都必須嚴格位於左半平面（不可有虛軸或右半平面極點）",
+          "只要 F(s) 是真分式就一定可以使用終值定理",
+          "即使系統處於無阻尼等幅振盪（極點 ±iω），終值定理依然有效",
+          "求初值 f(0⁺) 時是讓 s → 0，求終值 f(∞) 時是讓 s → ∞"
+        ],
+        answer: 0,
+        hint: "若系統永遠振盪不停（如 <span class='math'>cos 2t</span>）或發散，根本不存在穩態值 <span class='math'>f(∞)</span>！",
+        exp: "終值定理要求 <span class='math'>sF(s)</span> 的極點全在左半平面（實部 &lt; 0）。若 <span class='math'>F(s)</span> 有純虛極點（永久振盪）或右半平面極點（發散），直接套公式會算出假穩態值（如練習題 3B-4）。"
+      },
+
+      // Region 2: Part III
+      {
+        region: 2,
+        source: "講義 §6.1 例6.1 單位步階函數",
+        text: "分段函數 <span class='math'>f(t) = 1</span>（<span class='math'>0 ≤ t &lt; 1</span>），<span class='math'>f(t) = 2</span>（<span class='math'>1 ≤ t &lt; 3</span>），<span class='math'>f(t) = 0</span>（<span class='math'>t ≥ 3</span>），寫成單位步階組合為：",
+        options: [
+          "<span class='math'>1 + u(t - 1) - 2u(t - 3)</span>",
+          "<span class='math'>1 + 2u(t - 1) - 2u(t - 3)</span>",
+          "<span class='math'>u(t - 1) - u(t - 3)</span>",
+          "<span class='math'>1 - u(t - 1) + 2u(t - 3)</span>"
+        ],
+        answer: 0,
+        hint: "口訣：從起始值出發，每到一個切換點 <span class='math'>t = a</span>，就加上「新值減舊值」乘以 <span class='math'>u(t - a)</span>。",
+        exp: "起始值為 1；在 <span class='math'>t = 1</span> 從 1 跳到 2（變化量 <span class='math'>+1</span>），加 <span class='math'>+1·u(t-1)</span>；在 <span class='math'>t = 3</span> 從 2 掉到 0（變化量 <span class='math'>-2</span>），加 <span class='math'>-2·u(t-3)</span>。"
+      },
+      {
+        region: 2,
+        source: "講義 §6.2 例6.2 / 題庫 C3-A07",
+        text: "利用第二平移定理（第二形式）求 <span class='math'><span class='laplace-sym'>L</span>{t · u(t - 2)}</span>：",
+        options: [
+          "<span class='math'>e<sup>-2s</sup>(<span class='frac'><span class='num'>1</span><span class='den'>s<sup>2</sup></span></span> + <span class='frac'><span class='num'>2</span><span class='den'>s</span></span>)</span>",
+          "<span class='math'><span class='frac'><span class='num'>e<sup>-2s</sup></span><span class='den'>s<sup>2</sup></span></span></span>",
+          "<span class='math'>e<sup>-2s</sup>(<span class='frac'><span class='num'>1</span><span class='den'>s<sup>2</sup></span></span> - <span class='frac'><span class='num'>2</span><span class='den'>s</span></span>)</span>",
+          "<span class='math'><span class='frac'><span class='num'>e<sup>2s</sup></span><span class='den'>s<sup>2</sup></span></span></span>"
+        ],
+        answer: 0,
+        hint: "公式：<span class='math'><span class='laplace-sym'>L</span>{g(t)u(t - a)} = e<sup>-as</sup><span class='laplace-sym'>L</span>{g(t + a)}</span>。這裡 <span class='math'>g(t) = t</span>，<span class='math'>a = 2</span>，先算 <span class='math'>g(t + 2)</span>！",
+        exp: "因為被截斷的是 <span class='math'>t</span> 而非 <span class='math'>(t-2)</span>，須套用第二形式：<span class='math'>g(t+2) = t + 2</span>，再取轉換得 <span class='math'>e<sup>-2s</sup><span class='laplace-sym'>L</span>{t + 2} = e<sup>-2s</sup>(<span class='frac'><span class='num'>1</span><span class='den'>s<sup>2</sup></span></span> + <span class='frac'><span class='num'>2</span><span class='den'>s</span></span>)</span>。漏掉 <span class='math'>+2</span> 是考場頭號陷阱！"
+      },
+      {
+        region: 2,
+        source: "講義 §6.2 例6.4 第二平移反轉換",
+        text: "求反拉普拉斯轉換 <span class='math'><span class='laplace-sym'>L</span><sup>-1</sup>{<span class='frac'><span class='num'>e<sup>-3s</sup></span><span class='den'>s<sup>2</sup> + 1</span></span>}</span>：",
+        options: [
+          "<span class='math'>sin(t - 3) u(t - 3)</span>",
+          "<span class='math'>sin(t) u(t - 3)</span>",
+          "<span class='math'>e<sup>-3t</sup> sin(t)</span>",
+          "<span class='math'>cos(t - 3) u(t - 3)</span>"
+        ],
+        answer: 0,
+        hint: "看到 <span class='math'>e<sup>-as</sup></span> 先蓋住它求反轉換 <span class='math'>f(t)</span>，最後把所有的 <span class='math'>t</span> 換成 <span class='math'>(t - a)</span> 並乘上 <span class='math'>u(t - a)</span>。",
+        exp: "拿掉 <span class='math'>e<sup>-3s</sup></span> 後，<span class='math'><span class='frac'><span class='num'>1</span><span class='den'>s<sup>2</sup>+1</span></span></span> 對應 <span class='math'>f(t) = sin(t)</span>；再把整條曲線往右延遲 3 秒並於前 3 秒補零，得 <span class='math'>sin(t - 3)u(t - 3)</span>。"
+      },
+      {
+        region: 2,
+        source: "講義 §7.1–7.2 脈衝函數與篩選性質",
+        text: "關於單位脈衝函數 <span class='math'>δ(t - a)</span>，下列性質與轉換何者正確？",
+        options: [
+          "<span class='math'><span class='laplace-sym'>L</span>{δ(t - a)} = e<sup>-as</sup></span>，且 <span class='math'>∫<sub>0</sub><sup>∞</sup> f(t)δ(t - a)dt = f(a)</span>",
+          "<span class='math'><span class='laplace-sym'>L</span>{δ(t - a)} = <span class='frac'><span class='num'>e<sup>-as</sup></span><span class='den'>s</span></span></span>",
+          "<span class='math'><span class='laplace-sym'>L</span>{δ(t)} = 0</span>",
+          "脈衝函數在 <span class='math'>t = a</span> 處的積分面積為無窮大"
+        ],
+        answer: 0,
+        hint: "脈衝是寬度趨近 0、高度無窮大、但「面積永遠固定為 1」的極限，其轉換分母沒有 s！",
+        exp: "由篩選性質 <span class='math'>∫<sub>0</sub><sup>∞</sup> e<sup>-st</sup>δ(t - a)dt = e<sup>-as</sup></span>，特別地 <span class='math'><span class='laplace-sym'>L</span>{δ(t)} = 1</span>。分母有 <span class='math'>s</span> 的 <span class='math'><span class='frac'><span class='num'>e<sup>-as</sup></span><span class='den'>s</span></span></span> 是單位步階 <span class='math'>u(t - a)</span>。"
+      },
+      {
+        region: 2,
+        source: "講義 §8.1 摺積定理",
+        text: "根據摺積定理，兩個 s 域函數相乘 <span class='math'>F(s)G(s)</span> 的反轉換 <span class='math'>(f * g)(t)</span> 定義為何？",
+        options: [
+          "<span class='math'>∫<sub>0</sub><sup>t</sup> f(τ) g(t - τ) dτ</span>",
+          "<span class='math'>f(t) · g(t)</span>",
+          "<span class='math'>∫<sub>0</sub><sup>∞</sup> f(τ) g(t - τ) dτ</span>",
+          "<span class='math'>∫<sub>0</sub><sup>t</sup> f(τ) g(τ) dτ</span>"
+        ],
+        answer: 0,
+        hint: "摺積的四個動作：翻轉、平移、相乘、從 0 到 t 積分（注意積分上限是 t 不是 ∞）。",
+        exp: "s 域相乘對應時域摺積：<span class='math'><span class='laplace-sym'>L</span><sup>-1</sup>{F(s)G(s)} = ∫<sub>0</sub><sup>t</sup> f(τ)g(t - τ)dτ</span>，且滿足交換律 <span class='math'>f * g = g * f</span>。"
+      },
+      {
+        region: 2,
+        source: "講義 §8.2 例8.4 / 練習 3C-7 轉移函數",
+        text: "已知系統轉移函數 <span class='math'>H(s) = <span class='frac'><span class='num'>10</span><span class='den'>s<sup>2</sup> + 2s + 10</span></span></span>，求其自然頻率 <span class='math'>ω<sub>n</sub></span>、阻尼比 <span class='math'>ζ</span> 與單位步階穩態值 <span class='math'>H(0)</span>：",
+        options: [
+          "<span class='math'>ω<sub>n</sub> = √10 , ζ = <span class='frac'><span class='num'>1</span><span class='den'>√10</span></span> , H(0) = 1</span>",
+          "<span class='math'>ω<sub>n</sub> = 10 , ζ = 0.2 , H(0) = 10</span>",
+          "<span class='math'>ω<sub>n</sub> = √10 , ζ = <span class='frac'><span class='num'>2</span><span class='den'>√10</span></span> , H(0) = 1</span>",
+          "<span class='math'>ω<sub>n</sub> = 3 , ζ = 1 , H(0) = 0</span>"
+        ],
+        answer: 0,
+        hint: "對照標準二階分母 <span class='math'>s<sup>2</sup> + 2ζω<sub>n</sub>s + ω<sub>n</sub><sup>2</sup></span>，並代 <span class='math'>s = 0</span> 求直流增益 <span class='math'>H(0)</span>！",
+        exp: "比較分母係數：<span class='math'>ω<sub>n</sub><sup>2</sup> = 10 ⇒ ω<sub>n</sub> = √10</span>；<span class='math'>2ζω<sub>n</sub> = 2 ⇒ ζ = <span class='frac'><span class='num'>1</span><span class='den'>√10</span></span> ≈ 0.316</span>；直流增益 <span class='math'>H(0) = <span class='frac'><span class='num'>10</span><span class='den'>10</span></span> = 1</span>。"
+      }
+    ];
+
+    /* ========= 3. Game State & Persistence ========= */
+    const DEFAULT_STATE = {
+      lv: 1,
+      exp: 0,
+      hp: 100,
+      maxHp: 100,
+      mp: 60,
+      maxMp: 60,
+      atk: 25,
+      combo: 0,
+      kills: 0,
+      regionId: 0,
+      monsterIdx: 0,
+      monsterHp: 60,
+      critMode: false,
+      answered: false,
+      eliminatedIndices: [],
+      usedQuestionIndices: []
+    };
+
+    let state = loadState();
+    let currentQ = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem("laplace_rpg_v3_inline");
+        if (raw) return { ...DEFAULT_STATE, ...JSON.parse(raw), answered: false, eliminatedIndices: [], critMode: false };
+      } catch (e) {}
+      return { ...DEFAULT_STATE };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem("laplace_rpg_v3_inline", JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function resetGameConfirm() {
+      if (confirm("確定要重置等級、血量與所有討伐進度嗎？")) {
+        localStorage.removeItem("laplace_rpg_v3_inline");
+        state = { ...DEFAULT_STATE };
+        document.getElementById("battleLog").innerHTML = "";
+        addLog("🔄 遊戲進度已重置，重新踏入時域森林！");
+        loadNextQuestion();
+        updateUI();
+      }
+    }
+
+    /* ========= 4. Core RPG Helpers ========= */
+    function getRankTitle(lv) {
+      if (lv >= 8) return "稱號：控制工程大宗師";
+      if (lv >= 6) return "稱號：s域極點操控者";
+      if (lv >= 4) return "稱號：部分分式獵人";
+      if (lv >= 2) return "稱號：拉氏查表見習生";
+      return "稱號：微分方程學徒";
+    }
+
+    function getCurrentMonster() {
+      const reg = REGIONS[state.regionId] || REGIONS[0];
+      const idx = Math.min(state.monsterIdx, reg.monsters.length - 1);
+      return reg.monsters[idx];
+    }
+
+    function addLog(msg) {
+      const logBox = document.getElementById("battleLog");
+      const line = document.createElement("div");
+      line.innerHTML = msg;
+      logBox.prepend(line);
+    }
+
+    function pickQuestionForRegion(regionId) {
+      const pool = QUESTIONS.map((q, idx) => ({ q, idx })).filter(item => item.q.region === regionId);
+      let unused = pool.filter(item => !state.usedQuestionIndices.includes(item.idx));
+      if (unused.length === 0) {
+        state.usedQuestionIndices = state.usedQuestionIndices.filter(
+          idx => QUESTIONS[idx] && QUESTIONS[idx].region !== regionId
+        );
+        unused = pool;
+      }
+      const chosen = unused[Math.floor(Math.random() * unused.length)];
+      state.usedQuestionIndices.push(chosen.idx);
+      return chosen.q;
+    }
+
+    function selectRegion(id) {
+      if (state.regionId === id) return;
+      state.regionId = id;
+      state.monsterIdx = 0;
+      state.monsterHp = REGIONS[id].monsters[0].maxHp;
+      addLog(`🗺️ 傳送至 <strong>${REGIONS[id].name}</strong>，遭遇「${REGIONS[id].monsters[0].name}」！`);
+      loadNextQuestion();
+      updateUI();
+    }
+
+    /* ========= 5. Top Banner UI (Hint & Detailed Explanation) ========= */
+    function hideTopBanner() {
+      const panel = document.getElementById("topBannerPanel");
+      panel.style.display = "none";
+      panel.className = "";
+      panel.innerHTML = "";
+    }
+
+    function showTopHint(hintHtml) {
+      const panel = document.getElementById("topBannerPanel");
+      panel.className = "banner-hint";
+      panel.style.display = "block";
+      panel.innerHTML = `
+        <div class="banner-header">
+          <span>🔍 查表提示（對照下方題目）</span>
+          <span style="font-size:0.78rem; color:#fde68a;">已消耗 10 MP</span>
+        </div>
+        <div style="font-size:0.93rem;">${hintHtml}</div>
+      `;
+    }
+
+    function showTopWrongExplanation(userIdx, dmgTaken) {
+      const panel = document.getElementById("topBannerPanel");
+      panel.className = "banner-wrong";
+      panel.style.display = "block";
+      const letters = ["A", "B", "C", "D"];
+      panel.innerHTML = `
+        <div class="banner-header">
+          <span>💥 推導失誤！受到魔物反擊 -${dmgTaken} HP（連擊歸零）</span>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-box compare-user">
+            <div style="font-size:0.76rem; color:#fda4af; font-weight:700;">❌ 你的選擇 (${letters[userIdx]})</div>
+            <div style="margin-top:3px;">${currentQ.options[userIdx]}</div>
+          </div>
+          <div class="compare-box compare-ans">
+            <div style="font-size:0.76rem; color:#6ee7b7; font-weight:700;">✔️ 正確答案 (${letters[currentQ.answer]})</div>
+            <div style="margin-top:3px;">${currentQ.options[currentQ.answer]}</div>
+          </div>
+        </div>
+        <div class="exp-detail">
+          <strong>📖 講義詳解與避坑重點：</strong><br>${currentQ.exp}
+        </div>
+        <button class="btn-next-q" onclick="loadNextQuestion()">看懂了，繼續下一題 ➔</button>
+      `;
+    }
+
+    function showTopCorrectBanner(dmg, expGain, isCrit) {
+      const panel = document.getElementById("topBannerPanel");
+      panel.className = "banner-correct";
+      panel.style.display = "block";
+      panel.innerHTML = `
+        <div class="banner-header">
+          <span>${isCrit ? "⚔️ s域暴擊命中！" : "✅ 轉換成功！"} 對魔物造成 <strong>${dmg}</strong> 點傷害（+${expGain} EXP，回復 +8 MP）</span>
+        </div>
+        <div style="font-size:0.86rem; opacity:0.92;">準備切換下一道題目...</div>
+      `;
+    }
+
+    /* ========= 6. Question Rendering & Answer Checking ========= */
+    function loadNextQuestion() {
+      hideTopBanner();
+      state.answered = false;
+      state.eliminatedIndices = [];
+      state.critMode = false;
+      currentQ = pickQuestionForRegion(state.regionId);
+
+      document.getElementById("qSourceTag").textContent = `題源：${currentQ.source}`;
+      document.getElementById("qText").innerHTML = currentQ.text;
+
+      renderOptions();
+      updateUI();
+    }
+
+    function renderOptions() {
+      const grid = document.getElementById("optionsGrid");
+      grid.innerHTML = "";
+      const letters = ["A", "B", "C", "D"];
+
+      currentQ.options.forEach((optHtml, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "opt-btn";
+        if (state.eliminatedIndices.includes(idx)) {
+          btn.classList.add("eliminated");
+          btn.disabled = true;
         }
-
-        function playTone(type) {
-            if (!soundEnabled) return;
-            try {
-                initAudio();
-                if (!audioCtx) return;
-                const now = audioCtx.currentTime;
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-
-                if (type === 'hit') {
-                    osc.type = 'sawtooth';
-                    osc.frequency.setValueAtTime(220, now);
-                    osc.frequency.exponentialRampToValueAtTime(55, now + 0.18);
-                    gain.gain.setValueAtTime(0.2, now);
-                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
-                    osc.start(now);
-                    osc.stop(now + 0.18);
-                } else if (type === 'crit') {
-                    osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(440, now);
-                    osc.frequency.setValueAtTime(660, now + 0.08);
-                    osc.frequency.exponentialRampToValueAtTime(880, now + 0.28);
-                    gain.gain.setValueAtTime(0.25, now);
-                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
-                    osc.start(now);
-                    osc.stop(now + 0.3);
-                } else if (type === 'hurt') {
-                    osc.type = 'square';
-                    osc.frequency.setValueAtTime(140, now);
-                    osc.frequency.linearRampToValueAtTime(75, now + 0.25);
-                    gain.gain.setValueAtTime(0.18, now);
-                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
-                    osc.start(now);
-                    osc.stop(now + 0.25);
-                } else if (type === 'levelup') {
-                    const notes = [523.25, 659.25, 783.99, 1046.50];
-                    notes.forEach((freq, idx) => {
-                        const o = audioCtx.createOscillator();
-                        const g = audioCtx.createGain();
-                        o.type = 'triangle';
-                        o.connect(g);
-                        g.connect(audioCtx.destination);
-                        o.frequency.setValueAtTime(freq, now + idx * 0.1);
-                        g.gain.setValueAtTime(0.2, now + idx * 0.1);
-                        g.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.1 + 0.25);
-                        o.start(now + idx * 0.1);
-                        o.stop(now + idx * 0.1 + 0.25);
-                    });
-                } else if (type === 'skill') {
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(600, now);
-                    osc.frequency.exponentialRampToValueAtTime(1200, now + 0.2);
-                    gain.gain.setValueAtTime(0.15, now);
-                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
-                    osc.start(now);
-                    osc.stop(now + 0.2);
-                }
-            } catch (e) { /* Ignore audio errors */ }
+        if (state.answered) {
+          btn.disabled = true;
+          if (idx === currentQ.answer) btn.classList.add("opt-correct");
         }
+        btn.innerHTML = `<span class="opt-tag">${letters[idx]}</span><span>${optHtml}</span>`;
+        btn.onclick = () => handleAnswer(idx, btn);
+        grid.appendChild(btn);
+      });
+    }
 
-        function toggleSound() {
-            soundEnabled = !soundEnabled;
-            document.getElementById('soundBtn').textContent = soundEnabled ? '🔊' : '🔇';
+    function handleAnswer(selectedIdx, btnEl) {
+      if (state.answered) return;
+      state.answered = true;
+
+      const allBtns = document.querySelectorAll(".opt-btn");
+      allBtns.forEach((b, i) => {
+        b.disabled = true;
+        if (i === currentQ.answer) b.classList.add("opt-correct");
+      });
+
+      const monster = getCurrentMonster();
+
+      if (selectedIdx === currentQ.answer) {
+        // Correct Answer
+        state.combo += 1;
+        const comboBonus = Math.min(state.combo * 3, 24);
+        const mult = state.critMode ? 2 : 1;
+        const dmg = (state.atk + comboBonus) * mult;
+        const expGain = 35 + state.regionId * 12 + (state.critMode ? 10 : 0);
+
+        state.monsterHp = Math.max(0, state.monsterHp - dmg);
+        state.mp = Math.min(state.maxMp, state.mp + 8);
+        gainExp(expGain);
+
+        playSfx(state.critMode ? "crit" : "hit");
+        triggerMonsterHit();
+        showTopCorrectBanner(dmg, expGain, state.critMode);
+        addLog(`⚔️ 答對！對「${monster.name}」造成 <strong>${dmg}</strong> 傷害（Combo x${state.combo}）。`);
+
+        if (state.monsterHp <= 0) {
+          handleMonsterDefeated();
         }
+        saveState();
+        updateUI();
 
-        // ==========================================
-        // 2. Game Curriculum Data (From Lecture PDF)
-        // ==========================================
-        const RANKS = [
-            { lv: 1, title: "s域見習實習生", avatar: "🧑‍💻", perk: "基礎查表：解鎖基本轉換表力量", atk: 28, maxHp: 100, maxMp: 60, expReq: 100 },
-            { lv: 2, title: "第一平移學徒", avatar: "🧙‍♂️", perk: "頻率偏移：攻擊力提升，熟練配方技巧", atk: 38, maxHp: 130, maxMp: 80, expReq: 220 },
-            { lv: 3, title: "極點與遮蓋獵人", avatar: "⚔️", perk: "代數拆解：看穿重根與共軛複根極點", atk: 50, maxHp: 165, maxMp: 100, expReq: 380 },
-            { lv: 4, title: "步階脈衝架構師", avatar: "🛡️", perk: "開關掌控：駕馭延遲與 Dirac 脈衝衝擊", atk: 65, maxHp: 210, maxMp: 120, expReq: 580 },
-            { lv: 5, title: "拉普拉斯大宗師", avatar: "👑", perk: "系統全知：洞察轉移函數 H(s) 與物理穩定性", atk: 85, maxHp: 260, maxMp: 150, expReq: 9999 }
-        ];
+        setTimeout(() => {
+          if (state.answered) loadNextQuestion();
+        }, 1250);
+      } else {
+        // Wrong Answer -> Show Detailed Explanation ABOVE Question & Pause
+        btnEl.classList.add("opt-wrong");
+        state.combo = 0;
+        const dmgTaken = 15 + state.regionId * 5;
+        state.hp = Math.max(0, state.hp - dmgTaken);
 
-        const REGIONS = [
-            {
-                id: 0,
-                name: "時域森林",
-                subtitle: "Part I (§0–§3)",
-                desc: "Part I (§0-§3)：定義、基本轉換表、線性性質與第一平移定理",
-                monsters: [
-                    { name: "積分史萊姆", sprite: "🟢", type: "小怪", hp: 55, exp: 45, gold: 20, trait: "弱點：瑕積分定義與基本轉換表" },
-                    { name: "指數哥布林", sprite: "👺", type: "菁英", hp: 80, exp: 65, gold: 30, trait: "特性：專設正負號陷阱 (s-a vs s+a)" },
-                    { name: "配方石像鬼", sprite: "🗿", type: "區域首領", hp: 115, exp: 100, gold: 50, trait: "Boss：護甲厚實，必須精準配方並除以 ω！" }
-                ]
-            },
-            {
-                id: 1,
-                name: "代數峽谷",
-                subtitle: "Part II (§4–§5)",
-                desc: "Part II (§4-§5)：微分定理、解 IVP、部分分式遮蓋法、初值/終值定理",
-                monsters: [
-                    { name: "高階微分雙頭龍", sprite: "🐉", type: "小怪", hp: 95, exp: 75, gold: 35, trait: "特性：會吞噬初始條件 f(0) 與 f'(0)" },
-                    { name: "重根幽靈", sprite: "👻", type: "菁英", hp: 125, exp: 95, gold: 45, trait: "特性：重極點 (s-p)² 容易漏掉一次項！" },
-                    { name: "共振暴君", sprite: "👹", type: "區域首領", hp: 165, exp: 140, gold: 70, trait: "Boss：純虛極點 ±iω 引发振幅隨時間 t 發散！" }
-                ]
-            },
-            {
-                id: 2,
-                name: "脈衝神殿",
-                subtitle: "Part III (§6–§8)",
-                desc: "Part III (§6-§8)：單位步階、第二平移、脈衝函數、摺積與轉移函數",
-                monsters: [
-                    { name: "延遲開關魔像", sprite: "🤖", type: "小怪", hp: 135, exp: 105, gold: 50, trait: "特性：在 t=a 瞬間切換電路開關" },
-                    { name: "Dirac脈衝騎士", sprite: "⚡", type: "菁英", hp: 170, exp: 130, gold: 65, trait: "特性：寬度趨近 0、面積為 1 的瞬間重擊" },
-                    { name: "非線性混沌霸主", sprite: "👾", type: "最終魔王", hp: 230, exp: 250, gold: 150, trait: "最終 Boss：考驗轉移函數 H(s)、阻尼比與極點穩定性！" }
-                ]
-            }
-        ];
+        playSfx("hurt");
+        showTopWrongExplanation(selectedIdx, dmgTaken);
+        addLog(`💥 答錯！被「${monster.name}」反擊扣減 <strong>${dmgTaken} HP</strong>，請閱讀上方詳解。`);
 
-        // Question Bank directly mapped to Lecture Examples & Exercises 3A, 3B, 3C
-        const QUESTIONS = [
-            // ================= REGION 0: PART I =================
-            {
-                region: 0,
-                tag: "§1.1 定義與例題 1.2 (C3-A01)",
-                prompt: "求指數函數 $f(t) = e^{-4t}$ 的拉普拉斯轉換 $\\mathcal{L}\\{e^{-4t}\\}$ 與成立範圍：",
-                options: [
-                    "$\\dfrac{1}{s+4},\\quad s > -4$",
-                    "$\\dfrac{1}{s-4},\\quad s > 4$",
-                    "$\\dfrac{s}{s+4},\\quad s > 0$",
-                    "$\\dfrac{-4}{s+4},\\quad s > -4$"
-                ],
-                correct: 0,
-                hint: "套用基本公式 $\\mathcal{L}\\{e^{at}\\} = \\frac{1}{s-a}$ ($s > a$)，注意這裡 $a = -4$。",
-                explanation: "根據定義 $\\int_0^\\infty e^{-st}e^{-4t}dt = \\frac{1}{s-(-4)} = \\frac{1}{s+4}$，成立條件為 $s > -4$。⚠️ 講義提醒：正負號是本章最常犯的錯，AI 常誤寫成 $\\frac{1}{s-4}$！"
-            },
-            {
-                region: 0,
-                tag: "§2.1 基本轉換表 (講義記憶口訣)",
-                prompt: "求 $\\mathcal{L}\\{3t^2 - 2e^{-t} + 5\\cos 2t\\}$ 的結果為何？",
-                options: [
-                    "$\\dfrac{6}{s^3} - \\dfrac{2}{s+1} + \\dfrac{5s}{s^2+4}$",
-                    "$\\dfrac{3}{s^3} - \\dfrac{2}{s-1} + \\dfrac{10}{s^2+4}$",
-                    "$\\dfrac{6}{s^2} - \\dfrac{2}{s+1} + \\dfrac{5s}{s^2+4}$",
-                    "$\\dfrac{6}{s^3} - \\dfrac{2}{s+1} + \\dfrac{10}{s^2+4}$"
-                ],
-                correct: 0,
-                hint: "記得 $\\mathcal{L}\\{t^n\\} = \\frac{n!}{s^{n+1}}$，且 $\\cos\\omega t$ 的分子是 $s$（因為 $\\cos 0 = 1$）。",
-                explanation: "逐項轉換：$3 \\cdot \\frac{2!}{s^3} - 2 \\cdot \\frac{1}{s+1} + 5 \\cdot \\frac{s}{s^2+4} = \\frac{6}{s^3} - \\frac{2}{s+1} + \\frac{5s}{s^2+4}$。"
-            },
-            {
-                region: 0,
-                tag: "§2.2 三角恆等式與例 2.2 (C3-A02)",
-                prompt: "求 $\\mathcal{L}\\{\\sin^2 t\\}$ 的拉普拉斯轉換（練習題 3A-1 核心項）：",
-                options: [
-                    "$\\dfrac{2}{s(s^2+4)}$",
-                    "$\\dfrac{1}{(s^2+1)^2}$",
-                    "$\\dfrac{s}{s^2+4}$",
-                    "$\\dfrac{1}{2s} + \\dfrac{s}{2(s^2+4)}$"
-                ],
-                correct: 0,
-                hint: "拉普拉斯轉換沒有乘積公式 $\\mathcal{L}\\{fg\\} \\neq FG$！請先用半角公式 $\\sin^2 t = \\frac{1 - \\cos 2t}{2}$。",
-                explanation: "利用 $\\sin^2 t = \\frac{1-\\cos 2t}{2}$，轉換得 $\\frac{1}{2}\\left(\\frac{1}{s} - \\frac{s}{s^2+4}\\right) = \\frac{(s^2+4)-s^2}{2s(s^2+4)} = \\frac{2}{s(s^2+4)}$。"
-            },
-            {
-                region: 0,
-                tag: "§1.3 拉普拉斯轉換存在性條件",
-                prompt: "下列哪一個函數<strong>沒有</strong>拉普拉斯轉換？",
-                options: [
-                    "$f(t) = e^{t^2}$",
-                    "$f(t) = t^5 e^{2t}$",
-                    "$f(t) = \\sinh(3t)$",
-                    "分段常數開關訊號 $u(t-2)$"
-                ],
-                correct: 0,
-                hint: "存在充分條件：在 $[0,\\infty)$ 上分段連續，且為「指數階」$|f(t)| \\le M e^{ct}$。",
-                explanation: "$e^{t^2}$ 的成長速度比任何指數函數 $M e^{ct}$ 都快，不滿足指數階條件，瑕積分發散，因此不存在拉普拉斯轉換。"
-            },
-            {
-                region: 0,
-                tag: "§3.1 第一平移定理 (例題 3.1)",
-                prompt: "利用第一平移定理 $\\mathcal{L}\\{e^{at}f(t)\\} = F(s-a)$，求 $\\mathcal{L}\\{e^{-2t}\\cos 3t\\}$：",
-                options: [
-                    "$\\dfrac{s+2}{(s+2)^2 + 9}$",
-                    "$\\dfrac{s}{(s+2)^2 + 9}$",
-                    "$\\dfrac{s-2}{(s-2)^2 + 9}$",
-                    "$\\dfrac{3}{(s+2)^2 + 9}$"
-                ],
-                correct: 0,
-                hint: "先寫出 $\\mathcal{L}\\{\\cos 3t\\} = \\frac{s}{s^2+9}$，再把所有的 $s$（包含分子！）都換成 $s - (-2) = s+2$。",
-                explanation: "第一平移將 $s \\to s+2$，<strong>分子的 $s$ 也必須跟著平移成 $s+2$</strong>，得到 $\\frac{s+2}{(s+2)^2+9} = \\frac{s+2}{s^2+4s+13}$。"
-            },
-            {
-                region: 0,
-                tag: "§3.2 反轉換與配方 (例題 3.4 / C3-A03)",
-                prompt: "求反拉普拉斯轉換 $\\mathcal{L}^{-1}\\left\\{\\dfrac{s+3}{s^2+2s+5}\\right\\}$（小心分子常數陷阱！）：",
-                options: [
-                    "$e^{-t}(\\cos 2t + \\sin 2t)$",
-                    "$e^{-t}(\\cos 2t + 3\\sin 2t)$",
-                    "$e^{-t}(\\cos 2t + 2\\sin 2t)$",
-                    "$e^{t}(\\cos 2t + \\sin 2t)$"
-                ],
-                correct: 0,
-                hint: "分母配方為 $(s+1)^2 + 4$（$a=-1, \\omega=2$）。分子 $s+3 = (s+1) + 2$，記得 $\\sin 2t$ 的分子需要 $\\omega=2$。",
-                explanation: "$\\frac{s+3}{(s+1)^2+4} = \\frac{s+1}{(s+1)^2+4} + \\frac{2}{(s+1)^2+4} \\leftrightarrow e^{-t}(\\cos 2t + \\sin 2t)$。⚠️ 常見錯誤是直接把常數當成 $\\sin$ 係數而忘記除以 $\\omega$！"
-            },
-            {
-                region: 0,
-                tag: "§3.3 極點位置與時域穩定性",
-                prompt: "若系統的 $F(s)$ 有一對共軛複數極點位於 $s = -1 \\pm 3i$，其時域響應的行為為何？",
-                options: [
-                    "指數衰減振盪 $e^{-t}\\cos 3t$（穩定，欠阻尼）",
-                    "等幅永久振盪 $\\cos 3t$（臨界穩定，無阻尼）",
-                    "振幅發散成長 $e^{t}\\cos 3t$（不穩定）",
-                    "純指數單調衰減 $e^{-t}$（過阻尼）"
-                ],
-                correct: 0,
-                hint: "極點實部 $\\text{Re}(s)$ 決定衰減或成長，虛部 $\\text{Im}(s)$ 決定振盪頻率。",
-                explanation: "實部為 $-1 < 0$（位於左半平面，包絡線 $e^{-t}$ 衰減），虛部為 $\\pm 3i$（以頻率 $\\omega=3$ 振盪），屬於穩定的衰減振盪。"
-            },
-
-            // ================= REGION 1: PART II =================
-            {
-                region: 1,
-                tag: "§4.1 微分定理",
-                prompt: "二階導數的拉普拉斯轉換公式 $\\mathcal{L}\\{f''(t)\\}$ 為何？",
-                options: [
-                    "$s^2 F(s) - s f(0) - f'(0)$",
-                    "$s^2 F(s) - f(0) - s f'(0)$",
-                    "$s^2 F(s) + s f(0) + f'(0)$",
-                    "$\\dfrac{F(s)}{s^2} - s f(0) - f'(0)$"
-                ],
-                correct: 0,
-                hint: "口訣：微分一次乘 $s$ 減初值，再微分一次再乘 $s$ 減一次微分初值。",
-                explanation: "$\\mathcal{L}\\{f''(t)\\} = s[sF(s)-f(0)] - f'(0) = s^2 F(s) - s f(0) - f'(0)$。初始條件在第一步就被吃進代數方程裡！"
-            },
-            {
-                region: 1,
-                tag: "§4.2 RC充電初值問題 (例題 4.2)",
-                prompt: "解一階 IVP：$y' + 2y = 0,\\quad y(0) = 3$（例題 4.1）：",
-                options: [
-                    "$y(t) = 3e^{-2t}$",
-                    "$y(t) = 3e^{2t}$",
-                    "$y(t) = \\dfrac{3}{2}(1 - e^{-2t})$",
-                    "$y(t) = 3\\cos 2t$"
-                ],
-                correct: 0,
-                hint: "兩邊取轉換：$[sY(s) - 3] + 2Y(s) = 0$，解出 $Y(s)$ 後查表反轉換。",
-                explanation: "$(s+2)Y(s) = 3 \\implies Y(s) = \\frac{3}{s+2} \\implies y(t) = 3e^{-2t}$。代入 $t=0$ 驗算得 $y(0)=3$ 正確！"
-            },
-            {
-                region: 1,
-                tag: "§5.1 部分分式遮蓋法 (例題 5.1)",
-                prompt: "用遮蓋法拆解 $\\dfrac{s^2+9s+2}{(s-1)(s+2)(s+3)} = \\dfrac{A}{s-1} + \\dfrac{B}{s+2} + \\dfrac{C}{s+3}$，係數 $B$ 為何？",
-                options: [
-                    "$B = 4$",
-                    "$B = 1$",
-                    "$B = -4$",
-                    "$B = -2$"
-                ],
-                correct: 0,
-                hint: "求 $B$ 時，用手遮住分母的 $(s+2)$，將其餘部分代入 $s = -2$。",
-                explanation: "$B = \\left.\\frac{s^2+9s+2}{(s-1)(s+3)}\\right|_{s=-2} = \\frac{(-2)^2 + 9(-2) + 2}{(-2-1)(-2+3)} = \\frac{4 - 18 + 2}{(-3)(1)} = \\frac{-12}{-3} = 4$。"
-            },
-            {
-                region: 1,
-                tag: "§5.1 重根部分分式 (例題 5.2)",
-                prompt: "求反轉換 $\\mathcal{L}^{-1}\\left\\{\\dfrac{1}{s^2(s+1)}\\right\\}$：",
-                options: [
-                    "$t - 1 + e^{-t}$",
-                    "$t + 1 - e^{-t}$",
-                    "$1 - e^{-t}$",
-                    "$t e^{-t}$"
-                ],
-                correct: 0,
-                hint: "重根 $s^2$ 必須拆成兩項：$\\frac{A}{s} + \\frac{B}{s^2} + \\frac{C}{s+1}$。用遮蓋法先求 $B$ 與 $C$。",
-                explanation: "代入 $s=0$ 得 $B=1$；代入 $s=-1$ 得 $C=1$；比較 $s^2$ 係數 $A+C=0 \\implies A=-1$。故反轉換為 $-1 + t + e^{-t}$。"
-            },
-            {
-                region: 1,
-                tag: "§5.2 共振現象 (例題 5.6 / 練習 3B-7)",
-                prompt: "解無阻尼共振系統 $y'' + y = 2\\cos t,\\quad y(0)=y'(0)=0$，其在 s 域會出現重極點 $\\pm i$，時域解 $y(t)$ 為何？",
-                options: [
-                    "$y(t) = t \\sin t$",
-                    "$y(t) = \\sin t$",
-                    "$y(t) = t \\cos t$",
-                    "$y(t) = 2\\cos t$"
-                ],
-                correct: 0,
-                hint: "轉換後得 $Y(s) = \\frac{2s}{(s^2+1)^2}$，對照附錄 A 公式 $\\mathcal{L}\\{t\\sin\\omega t\\} = \\frac{2\\omega s}{(s^2+\\omega^2)^2}$。",
-                explanation: "$(s^2+1)Y = \\frac{2s}{s^2+1} \\implies Y = \\frac{2s}{(s^2+1)^2}$。分母出現重極點 $\\pm i$ 代表外力頻率與自然頻率共振，時域乘上 $t$ 變成振幅發散的 $t\\sin t$！"
-            },
-            {
-                region: 1,
-                tag: "§5.3 初值定理驗算",
-                prompt: "已知某系統的輸出轉換為 $Y(s) = \\dfrac{2s+3}{s^2+4s+13}$，不需反轉換，直接用<strong>初值定理</strong>求 $y(0^+)$：",
-                options: [
-                    "$y(0^+) = 2$",
-                    "$y(0^+) = 3$",
-                    "$y(0^+) = \\dfrac{3}{13}$",
-                    "$y(0^+) = 0$"
-                ],
-                correct: 0,
-                hint: "初值定理：$f(0^+) = \\lim_{s\\to\\infty} s F(s)$，記得要先乘上一個 $s$ 再取 $s\\to\\infty$ 極限！",
-                explanation: "$y(0^+) = \\lim_{s\\to\\infty} s \\cdot \\frac{2s+3}{s^2+4s+13} = \\lim_{s\\to\\infty} \\frac{2s^2+3s}{s^2+4s+13} = 2$。這在考場上能一秒驗算分子有沒有算錯！"
-            },
-            {
-                region: 1,
-                tag: "§5.3 終值定理的限制 (練習 3B-4)",
-                prompt: "對於響應 $Y(s) = \\dfrac{8}{s(s^2+4)}$（對應 $y(t) = 2 - 2\\cos 2t$），為什麼<strong>不能</strong>用終值定理 $\\lim_{s\\to 0} sY(s)$ 求穩態值？",
-                options: [
-                    "因為 $Y(s)$ 有純虛極點 $\\pm 2i$，系統永不停歇地振盪，沒有穩態值",
-                    "因為分子沒有包含 $s$ 項",
-                    "因為 $s=0$ 處的極點不允許使用終值定理",
-                    "因為分母次數大於分子次數"
-                ],
-                correct: 0,
-                hint: "終值定理前提：$sF(s)$ 的所有極點必須嚴格位於左半平面（實部 $< 0$）。",
-                explanation: "$Y(s)$ 的分母 $s^2+4=0$ 產生純虛極點 $\\pm 2i$（位於虛軸上），時域為等幅振盪 $2-2\\cos 2t$，$t\\to\\infty$ 時極限不存在，硬代終值定理會得出錯誤的假穩態值 2！"
-            },
-
-            // ================= REGION 2: PART III =================
-            {
-                region: 2,
-                tag: "§6.1 單位步階分段寫法 (例題 6.1)",
-                prompt: "將分段開關訊號 $f(t) = \\begin{cases} 1, & 0 \\le t < 1 \\\\ 2, & 1 \\le t < 3 \\\\ 0, & t \\ge 3 \\end{cases}$ 寫成單位步階函數的組合：",
-                options: [
-                    "$1 + u(t-1) - 2u(t-3)$",
-                    "$1 + 2u(t-1) - u(t-3)$",
-                    "$u(t-1) - 2u(t-3)$",
-                    "$1 + u(t-1) - u(t-3)$"
-                ],
-                correct: 0,
-                hint: "口訣：起始值 + 每個分段點加上「新值減舊值」乘以 $u(t-a)$。",
-                explanation: "$t=0$ 起始值為 $1$；$t=1$ 時從 $1$ 跳到 $2$（變化量 $+1$）；$t=3$ 時從 $2$ 跳到 $0$（變化量 $-2$），故為 $1 + u(t-1) - 2u(t-3)$。"
-            },
-            {
-                region: 2,
-                tag: "§6.2 第二平移定理第二形式 (例 6.2 / C3-A07)",
-                prompt: "求 $\\mathcal{L}\\{t \\cdot u(t-2)\\}$ 的拉普拉斯轉換（小心 AI 最常漏掉的平移陷阱！）：",
-                options: [
-                    "$e^{-2s}\\left(\\dfrac{1}{s^2} + \\dfrac{2}{s}\\right)$",
-                    "$\\dfrac{e^{-2s}}{s^2}$",
-                    "$e^{-2s}\\left(\\dfrac{1}{s^2} - \\dfrac{2}{s}\\right)$",
-                    "$\\dfrac{2e^{-2s}}{s}$"
-                ],
-                correct: 0,
-                hint: "使用第二形式 $\\mathcal{L}\\{g(t)u(t-a)\\} = e^{-as}\\mathcal{L}\\{g(t+a)\\}$，這裡 $g(t)=t$，所以要轉換 $g(t+2) = t+2$！",
-                explanation: "$\\mathcal{L}\\{t\\,u(t-2)\\} = e^{-2s}\\mathcal{L}\\{t+2\\} = e^{-2s}\\left(\\frac{1}{s^2} + \\frac{2}{s}\\right)$。⚠️ 漏掉 $+2$ 直接寫成 $\\frac{e^{-2s}}{s^2}$ 是本章頭號陷阱！"
-            },
-            {
-                region: 2,
-                tag: "§6.2 第二平移反轉換 (例題 6.4)",
-                prompt: "求反轉換 $\\mathcal{L}^{-1}\\left\\{\\dfrac{6 e^{-2s}}{s^4}\\right\\}$：",
-                options: [
-                    "$(t-2)^3 u(t-2)$",
-                    "$t^3 u(t-2)$",
-                    "$6(t-2)^3 u(t-2)$",
-                    "$(t-2)^4 u(t-2)$"
-                ],
-                correct: 0,
-                hint: "先蓋住 $e^{-2s}$ 對 $\\frac{6}{s^4} = \\frac{3!}{s^4}$ 反轉換得 $f(t)$，再把 $t$ 全部替換成 $(t-2)$ 並乘上 $u(t-2)$。",
-                explanation: "$\\mathcal{L}^{-1}\\{\\frac{6}{s^4}\\} = t^3$，乘上 $e^{-2s}$ 代表整條曲線右移 2 秒並在前面補 0，結果為 $(t-2)^3 u(t-2)$。"
-            },
-            {
-                region: 2,
-                tag: "§7.2 Dirac 脈衝函數 (例題 7.1)",
-                prompt: "靜止的無阻尼系統在 $t=\\pi$ 被鐵鎚敲一下：$y'' + 9y = 3\\delta(t-\\pi),\\; y(0)=y'(0)=0$，求 $y(t)$：",
-                options: [
-                    "$\\sin(3(t-\\pi)) u(t-\\pi)$",
-                    "$3\\sin(3(t-\\pi)) u(t-\\pi)$",
-                    "$\\cos(3(t-\\pi)) u(t-\\pi)$",
-                    "$\\sin(3t) u(t-\\pi)$"
-                ],
-                correct: 0,
-                hint: "$\\mathcal{L}\\{\\delta(t-a)\\} = e^{-as}$。方程轉為 $(s^2+9)Y(s) = 3e^{-\\pi s}$。",
-                explanation: "$Y(s) = e^{-\\pi s} \\cdot \\frac{3}{s^2+9}$，反轉換得 $\\sin(3(t-\\pi))u(t-\\pi) = -\\sin 3t\\, u(t-\\pi)$。敲擊前靜止，敲擊後以振幅 1 永久振盪。"
-            },
-            {
-                region: 2,
-                tag: "§8.1 摺積定理 (Convolution)",
-                prompt: "根據摺積定理，s 域的乘積 $F(s)G(s)$ 對應到時域的哪一種運算？",
-                options: [
-                    "$(f * g)(t) = \\int_0^t f(\\tau)g(t-\\tau)\\,d\\tau$",
-                    "$f(t) \\cdot g(t)$",
-                    "$\\int_0^\\infty f(\\tau)g(\\tau)\\,d\\tau$",
-                    "$f(t) + g(t)$"
-                ],
-                correct: 0,
-                hint: "摺積的四個幾何動作：翻轉、平移、相乘、積分（區間從 $0$ 到 $t$）。",
-                explanation: "$\\mathcal{L}\\{f*g\\} = F(s)G(s)$，其中 $(f*g)(t) = \\int_0^t f(\\tau)g(t-\\tau)d\\tau$。系統輸出 $y(t)$ 就是輸入 $u(t)$ 與脈衝響應 $h(t)$ 的摺積！"
-            },
-            {
-                region: 2,
-                tag: "§8.2 轉移函數與系統參數 (練習 3C-7)",
-                prompt: "【最終試煉】已知系統轉移函數 $H(s) = \\dfrac{10}{s^2 + 2s + 10}$，下列關於此系統的敘述何者<strong>完全正確</strong>？",
-                options: [
-                    "極點 $-1\\pm 3i$、自然頻率 $\\omega_n = \\sqrt{10}$、單位步階穩態值 $H(0) = 1$",
-                    "極點 $-1\\pm 3i$、自然頻率 $\\omega_n = 10$、單位步階穩態值 $H(0) = 10$",
-                    "極點 $1\\pm 3i$、系統不穩定、脈衝響應 $h(t) = 10e^t\\sin 3t$",
-                    "極點 $-2\\pm 3i$、阻尼比 $\\zeta = 1$、單位步階穩態值 $H(0) = 0$"
-                ],
-                correct: 0,
-                hint: "對照標準式 $s^2 + 2\\zeta\\omega_n s + \\omega_n^2$ 讀出 $\\omega_n^2 = 10$，並用 $H(0)$ 計算直流增益（單位步階穩態值）。",
-                explanation: "分母配方為 $(s+1)^2+9$，故極點為 $-1\\pm 3i$（穩定）；$\\omega_n^2=10 \\implies \\omega_n=\\sqrt{10}$，$2\\zeta\\omega_n=2 \\implies \\zeta=1/\\sqrt{10}\\approx 0.316$；單位步階穩態值由終值定理得 $\\lim_{s\\to 0} s \\cdot \\frac{H(s)}{s} = H(0) = \\frac{10}{10} = 1$！"
-            }
-        ];
-
-        // Appendix A Table Data
-        const APPENDIX_LEFT = [
-            ["$1$", "$\\dfrac{1}{s}$"],
-            ["$t^n$", "$\\dfrac{n!}{s^{n+1}}$"],
-            ["$e^{at}$", "$\\dfrac{1}{s-a}$"],
-            ["$\\sin\\omega t$", "$\\dfrac{\\omega}{s^2+\\omega^2}$"],
-            ["$\\cos\\omega t$", "$\\dfrac{s}{s^2+\\omega^2}$"],
-            ["$\\sinh at$", "$\\dfrac{a}{s^2-a^2}$"],
-            ["$\\cosh at$", "$\\dfrac{s}{s^2-a^2}$"]
-        ];
-
-        const APPENDIX_RIGHT = [
-            ["$e^{at}t^n$", "$\\dfrac{n!}{(s-a)^{n+1}}$"],
-            ["$e^{at}\\sin\\omega t$", "$\\dfrac{\\omega}{(s-a)^2+\\omega^2}$"],
-            ["$e^{at}\\cos\\omega t$", "$\\dfrac{s-a}{(s-a)^2+\\omega^2}$"],
-            ["$t\\sin\\omega t$", "$\\dfrac{2\\omega s}{(s^2+\\omega^2)^2}$"],
-            ["$t\\cos\\omega t$", "$\\dfrac{s^2-\\omega^2}{(s^2+\\omega^2)^2}$"],
-            ["$u(t-a)$", "$\\dfrac{e^{-as}}{s}$"],
-            ["$\\delta(t-a)$", "$e^{-as}$"]
-        ];
-
-        const APPENDIX_PROPS = [
-            ["線性性質", "$\\alpha f(t) + \\beta g(t)$", "$\\alpha F(s) + \\beta G(s)$"],
-            ["第一平移", "$e^{at}f(t)$", "$F(s-a)$"],
-            ["第二平移 (形式一)", "$f(t-a)u(t-a)$", "$e^{-as}F(s)$"],
-            ["第二平移 (形式二)", "$g(t)u(t-a)$", "$e^{-as}\\mathcal{L}\\{g(t+a)\\}$"],
-            ["微分定理", "$f'(t),\\; f''(t)$", "$sF(s)-f(0),\\; s^2F(s)-sf(0)-f'(0)$"],
-            ["積分定理", "$\\int_0^t f(\\tau)\\,d\\tau$", "$\\dfrac{F(s)}{s}$"],
-            ["乘 $t$ 微分", "$t f(t)$", "$-F'(s)$"],
-            ["摺積定理", "$(f*g)(t) = \\int_0^t f(\\tau)g(t-\\tau)d\\tau$", "$F(s)G(s)$"],
-            ["初值 / 終值定理", "$f(0^+),\\; f(\\infty)$", "$\\lim_{s\\to\\infty} sF(s),\\; \\lim_{s\\to 0} sF(s)$"]
-        ];
-
-        // ==========================================
-        // 3. Game State Management
-        // ==========================================
-        let autoNextTimer = null;
-
-        let state = {
-            lv: 1,
-            exp: 0,
-            hp: 100,
-            mp: 60,
-            gold: 30,
-            combo: 0,
-            regionIdx: 0,
-            monsterIdx: 0,
-            monsterHp: 55,
-            monsterMaxHp: 55,
-            critBuff: false,
-            hintUsed: false,
-            answered: false,
-            currentQuestion: null,
-            shuffledOptions: [],
-            usedQuestionIndices: [],
-            eliminatedIndices: []
-        };
-// ... existing code ... -->
-        function loadState() {
-            try {
-                const saved = localStorage.getItem('laplace_rpg_save_v1');
-                if (saved) {
-                    const parsed = JSON.parse(saved);
-                    state = { ...state, ...parsed, answered: false, hintUsed: false, eliminatedIndices: [] };
-                }
-            } catch (e) {}
+        if (state.hp <= 0) {
+          state.hp = state.maxHp;
+          state.mp = state.maxMp;
+          addLog("💖 專注力耗盡！在拉普拉斯女神庇護下已滿血復活。");
         }
+        saveState();
+        updateUI();
+      }
+    }
 
-        function saveState() {
-            try {
-                localStorage.setItem('laplace_rpg_save_v1', JSON.stringify(state));
-            } catch (e) {}
+    function handleMonsterDefeated() {
+      const reg = REGIONS[state.regionId];
+      const defeated = getCurrentMonster();
+      state.kills += 1;
+      addLog(`🏆 成功擊倒 <strong>${defeated.name}</strong>！獲得額外 +40 EXP 獎勵！`);
+      gainExp(40);
+
+      if (state.monsterIdx + 1 < reg.monsters.length) {
+        state.monsterIdx += 1;
+      } else {
+        state.monsterIdx = 0;
+        if (state.regionId + 1 < REGIONS.length) {
+          state.regionId += 1;
+          addLog(`🎉 通關本章！自動解鎖並前往 <strong>${REGIONS[state.regionId].name}</strong>！`);
+        } else {
+          addLog("👑 恭喜制霸全章！你已具備工程數學第3章大師實力！");
         }
-
-        function getRankInfo() {
-            return RANKS[Math.min(state.lv - 1, RANKS.length - 1)];
-        }
-
-        function getCurrentMonster() {
-            const region = REGIONS[state.regionIdx] || REGIONS[0];
-            return region.monsters[state.monsterIdx] || region.monsters[0];
-        }
-
-        function renderMathInString(str) {
-            if (!str) return '';
-            if (typeof katex === 'undefined') return str;
-            // Render display math $$...$$ first, then inline math $...$
-            let res = str.replace(/\$\$([\s\S]+?)\$\$/g, (_, tex) => {
-                try {
-                    return katex.renderToString(tex.trim(), { displayMode: true, throwOnError: false });
-                } catch (e) { return tex; }
-            });
-            res = res.replace(/\$([^\$]+?)\$/g, (_, tex) => {
-                try {
-                    return katex.renderToString(tex.trim(), { displayMode: false, throwOnError: false });
-                } catch (e) { return tex; }
-            });
-            return res;
-        }
-
-        function buildAppendixTables() {
-            const leftEl = document.getElementById('appendixBasicLeft');
-            const rightEl = document.getElementById('appendixBasicRight');
-            const propsEl = document.getElementById('appendixProps');
-            if (!leftEl || !rightEl || !propsEl) return;
-
-            leftEl.innerHTML = APPENDIX_LEFT.map(([ft, fs]) => `
-                <tr>
-                    <td class="p-2 text-slate-200">${renderMathInString(ft)}</td>
-                    <td class="p-2 text-cyan-300">${renderMathInString(fs)}</td>
-                </tr>
-            `).join('');
-
-            rightEl.innerHTML = APPENDIX_RIGHT.map(([ft, fs]) => `
-                <tr>
-                    <td class="p-2 text-slate-200">${renderMathInString(ft)}</td>
-                    <td class="p-2 text-cyan-300">${renderMathInString(fs)}</td>
-                </tr>
-            `).join('');
-
-            propsEl.innerHTML = APPENDIX_PROPS.map(([name, ft, fs]) => `
-                <tr>
-                    <td class="p-2 font-bold text-amber-200">${name}</td>
-                    <td class="p-2 text-slate-200">${renderMathInString(ft)}</td>
-                    <td class="p-2 text-cyan-300">${renderMathInString(fs)}</td>
-                </tr>
-            `).join('');
-
-            const modalHeader = document.querySelector('#formulaModal');
-            if (modalHeader) {
-                modalHeader.querySelectorAll('th, li').forEach(el => {
-                    el.innerHTML = renderMathInString(el.innerHTML);
-                });
-            }
-        }
-
-        function pickQuestionForRegion(rIdx) {
-            const regionPool = QUESTIONS
-                .map((q, idx) => ({ q, idx }))
-                .filter(item => item.q.region === rIdx);
-
-            let available = regionPool.filter(item => !state.usedQuestionIndices.includes(item.idx));
-            if (available.length === 0) {
-                state.usedQuestionIndices = state.usedQuestionIndices.filter(
-                    usedIdx => QUESTIONS[usedIdx]?.region !== rIdx
-                );
-                available = regionPool;
-            }
-
-            const chosen = available[Math.floor(Math.random() * available.length)];
-            state.usedQuestionIndices.push(chosen.idx);
-            state.currentQuestion = chosen.q;
-
-            const mappedOpts = chosen.q.options.map((text, idx) => ({
-                text,
-                isCorrect: idx === chosen.q.correct
-            }));
-            for (let i = mappedOpts.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [mappedOpts[i], mappedOpts[j]] = [mappedOpts[j], mappedOpts[i]];
-            }
-
-            state.shuffledOptions = mappedOpts;
-            state.eliminatedIndices = [];
-            state.hintUsed = false;
-            state.answered = false;
-            hideTopBanner();
-        }
-
-        function spawnMonster(resetHp = true) {
-            clearAutoNextTimer();
-            const m = getCurrentMonster();
-            // Scale slightly with player level if re-farming
-            const scale = 1 + (state.lv - 1) * 0.12;
-            state.monsterMaxHp = Math.round(m.hp * scale);
-            if (resetHp || state.monsterHp <= 0 || state.monsterHp > state.monsterMaxHp) {
-                state.monsterHp = state.monsterMaxHp;
-            }
-            pickQuestionForRegion(state.regionIdx);
-            renderAll();
-        }
-
-        function selectRegion(rIdx) {
-            if (state.regionIdx === rIdx) return;
-            clearAutoNextTimer();
-            state.regionIdx = rIdx;
-            state.monsterIdx = 0;
-            state.critBuff = false;
-            spawnMonster(true);
-            logCombat(`🗺️ 進入【${REGIONS[rIdx].name}】！遭遇 ${getCurrentMonster().name}！`);
-            saveState();
-        }
-
-        function clearAutoNextTimer() {
-            if (autoNextTimer) {
-                clearTimeout(autoNextTimer);
-                autoNextTimer = null;
-            }
-        }
-
-        function submitAnswer(optIdx) {
-            if (state.answered || state.eliminatedIndices.includes(optIdx)) return;
-            state.answered = true;
-            clearAutoNextTimer();
-
-            const chosen = state.shuffledOptions[optIdx];
-            const correctOpt = state.shuffledOptions.find(o => o.isCorrect);
-            const rank = getRankInfo();
-            const m = getCurrentMonster();
-
-            if (chosen.isCorrect) {
-                // Player attacks monster!
-                state.combo += 1;
-                const comboBonus = 1 + Math.min(state.combo - 1, 5) * 0.1;
-                const critMult = state.critBuff ? 2.0 : 1.0;
-                const variance = 0.95 + Math.random() * 0.15;
-                const damage = Math.round(rank.atk * comboBonus * critMult * variance);
-
-                state.monsterHp = Math.max(0, state.monsterHp - damage);
-                state.mp = Math.min(rank.maxMp, state.mp + 8);
-
-                playTone(state.critBuff ? 'crit' : 'hit');
-                triggerMonsterHit(damage, state.critBuff);
-                state.critBuff = false;
-
-                if (state.monsterHp === 0) {
-                    // Monster defeated!
-                    state.exp += m.exp;
-                    state.gold += m.gold;
-                    showTopBanner(
-                        'success',
-                        `✅ 命中要害！擊敗了【${m.name}】（-${damage} 傷害）`,
-                        `<div class="text-emerald-200">獲得 <strong>+${m.exp} EXP</strong> 與 <strong>+${m.gold} 🪙</strong>！<br><span class="text-xs opacity-90">${renderMathInString(state.currentQuestion.explanation)}</span></div>`,
-                        false
-                    );
-                    logCombat(`🎉 擊敗 ${m.name}！即將進入下一關...`);
-                } else {
-                    showTopBanner(
-                        'success',
-                        `✅ 命中要害！對【${m.name}】造成 ${damage} 點傷害！`,
-                        `<div class="text-emerald-200">連擊 <strong>${state.combo}x</strong> 加成生效，並恢復 8 MP！<br><span class="text-xs opacity-90">${renderMathInString(state.currentQuestion.explanation)}</span></div>`,
-                        false
-                    );
-                    logCombat(`⚔️ 精準轉換！造成 ${damage} 點傷害，準備下一回合...`);
-                }
-
-                checkLevelUp();
-
-                // Auto advance after a brief moment so player sees the hit & core formula
-                autoNextTimer = setTimeout(() => {
-                    nextTurn();
-                }, 2200);
-            } else {
-                // Monster counter-attacks! Show full explanation at TOP and wait for user click!
-                state.combo = 0;
-                state.critBuff = false;
-                const monsterDmg = Math.round(16 + state.regionIdx * 8 + state.monsterIdx * 5);
-                state.hp = Math.max(0, state.hp - monsterDmg);
-
-                playTone('hurt');
-                triggerHeroHurt(monsterDmg);
-
-                const comparisonHtml = `
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 my-2">
-                        <div class="bg-rose-950/70 border border-rose-500/40 rounded-xl px-3 py-2">
-                            <div class="text-[11px] font-bold text-rose-300 mb-0.5">❌ 你的選擇：</div>
-                            <div class="text-rose-100 font-semibold">${renderMathInString(chosen.text)}</div>
-                        </div>
-                        <div class="bg-emerald-950/70 border border-emerald-500/40 rounded-xl px-3 py-2">
-                            <div class="text-[11px] font-bold text-emerald-300 mb-0.5">✔️ 正確答案：</div>
-                            <div class="text-emerald-100 font-semibold">${renderMathInString(correctOpt.text)}</div>
-                        </div>
-                    </div>
-                    <div class="bg-slate-950/75 border border-amber-400/30 rounded-xl p-3 text-slate-100">
-                        <div class="text-xs font-bold text-amber-300 mb-1">📖 完整詳解與驗算步驟（${state.currentQuestion.tag}）：</div>
-                        <div class="text-xs sm:text-sm leading-relaxed">${renderMathInString(state.currentQuestion.explanation)}</div>
-                    </div>
-                `;
-
-                if (state.hp === 0) {
-                    showTopBanner(
-                        'error',
-                        `💥 答錯了！系統穩定度歸零（-${monsterDmg} HP）`,
-                        comparisonHtml,
-                        true,
-                        "看懂詳解，緊急重啟系統 🔄"
-                    );
-                    logCombat("💥 系統崩潰！請先閱讀上方詳解後再點擊按鈕重啟。");
-                } else {
-                    showTopBanner(
-                        'error',
-                        `❌ 答錯了！受到反擊傷害 -${monsterDmg} HP`,
-                        comparisonHtml,
-                        true,
-                        "看懂了，繼續下一題 ➔"
-                    );
-                    logCombat("⚠️ 轉換失誤！請仔細閱讀題目上方的完整詳解後再繼續。");
-                }
-            }
-
-            renderAll();
-            saveState();
-        }
-
-        function nextTurn() {
-            clearAutoNextTimer();
-            hideTopBanner();
-
-            if (state.hp === 0) {
-                // Revive at current region start
-                const rank = getRankInfo();
-                state.hp = rank.maxHp;
-                state.mp = rank.maxMp;
-                state.monsterIdx = 0;
-                spawnMonster(true);
-                logCombat("🔄 系統已從備份還原，HP/MP 全滿！重新挑戰本區第一關。");
-                saveState();
-                return;
-            }
-
-            if (state.monsterHp === 0) {
-                const region = REGIONS[state.regionIdx];
-                if (state.monsterIdx < region.monsters.length - 1) {
-                    state.monsterIdx += 1;
-                    spawnMonster(true);
-                    logCombat(`⚠️ 前方出現強敵：【${getCurrentMonster().name}】！`);
-                } else {
-                    // Cleared entire region!
-                    if (state.regionIdx < REGIONS.length - 1) {
-                        const nextReg = REGIONS[state.regionIdx + 1];
-                        showEventModal(
-                            "🏆",
-                            `制霸【${region.name}】！`,
-                            `恭喜你通過了 ${region.subtitle} 的所有考驗！<br>已自動前往下一個冒險區域：<strong>【${nextReg.name}】</strong>（${nextReg.subtitle}）！`
-                        );
-                        state.regionIdx += 1;
-                        state.monsterIdx = 0;
-                        spawnMonster(true);
-                    } else {
-                        showEventModal(
-                            "👑",
-                            "全章節制霸！拉普拉斯大宗師誕生！",
-                            "你已成功擊敗最終魔王【非線性混沌霸主】，精通第3章所有轉換表、微分定理、部分分式遮蓋法、單位步階、脈衝與轉移函數！<br><br>你可以繼續留在任意區域刷題衝等！"
-                        );
-                        state.monsterIdx = 0;
-                        spawnMonster(true);
-                    }
-                }
-            } else {
-                // Monster still alive, pick next question
-                pickQuestionForRegion(state.regionIdx);
-                renderAll();
-            }
-            saveState();
-        }
-
-        function checkLevelUp() {
-            const rank = getRankInfo();
-            if (state.lv < RANKS.length && state.exp >= rank.expReq) {
-                state.exp -= rank.expReq;
-                state.lv += 1;
-                const newRank = getRankInfo();
-                state.hp = newRank.maxHp;
-                state.mp = newRank.maxMp;
-                playTone('levelup');
-                showEventModal(
-                    newRank.avatar,
-                    `等級提升至 Lv.${newRank.lv}！`,
-                    `獲得全新工程師稱號：<strong class="text-cyan-300 text-lg">${newRank.title}</strong><br><br>• 基礎攻擊力提升至 <strong>${newRank.atk}</strong><br>• HP 與 MP 已完全恢復！<br>• ${newRank.perk}`
-                );
-            }
-        }
-
-        // ==========================================
-        // 6. Engineer Skills & Shop
-        // ==========================================
-        function useSkill(type) {
-            if (state.answered) return;
-            const skillMsg = document.getElementById('skillFeedback');
-
-            if (type === 'hint') {
-                if (state.mp < 15) {
-                    skillMsg.textContent = "MP 不足 (需 15)！";
-                    return;
-                }
-                if (state.hintUsed) {
-                    skillMsg.textContent = "上方已顯示提示！";
-                    return;
-                }
-                state.mp -= 15;
-                state.hintUsed = true;
-                playTone('skill');
-                showTopBanner(
-                    'hint',
-                    `💡 查表提示（${state.currentQuestion.tag}）`,
-                    `<div class="text-amber-100 font-medium">${renderMathInString(state.currentQuestion.hint)}</div>`,
-                    false
-                );
-                skillMsg.textContent = "已在題目上方展開提示！";
-                logCombat("🔍 發動【查表提示】：請對照題目上方的金色公式提示進行作答！");
-            } else if (type === 'eliminate') {
-                if (state.mp < 25) {
-                    skillMsg.textContent = "MP 不足 (需 25)！";
-                    return;
-                }
-                if (state.eliminatedIndices.length > 0) {
-                    skillMsg.textContent = "已排除錯誤選項！";
-                    return;
-                }
-                state.mp -= 25;
-                playTone('skill');
-                const wrongIndices = state.shuffledOptions
-                    .map((o, idx) => (!o.isCorrect ? idx : -1))
-                    .filter(idx => idx !== -1);
-                wrongIndices.sort(() => Math.random() - 0.5);
-                state.eliminatedIndices = wrongIndices.slice(0, 2);
-                skillMsg.textContent = "初值定理排除 2 項！";
-                logCombat("⚖️ 發動【初值定理驗算】：已自動剔除 2 個不合理的選項！");
-            } else if (type === 'crit') {
-                if (state.mp < 20) {
-                    skillMsg.textContent = "MP 不足 (需 20)！";
-                    return;
-                }
-                if (state.critBuff) {
-                    skillMsg.textContent = "暴擊狀態已啟動！";
-                    return;
-                }
-                state.mp -= 20;
-                state.critBuff = true;
-                playTone('skill');
-                skillMsg.textContent = "s域暴擊斬準備就緒！";
-                logCombat("⚡ 發動【s域暴擊斬】：下次答對將造成 200% 毀滅性傷害！");
-            }
-
-            renderAll();
-            saveState();
-        }
-
-        function buyPotion() {
-            const rank = getRankInfo();
-            if (state.gold < 30) {
-                logCombat("⚠️ 金幣不足（需要 30 🪙 才能購買能量補給）！");
-                return;
-            }
-            if (state.hp >= rank.maxHp && state.mp >= rank.maxMp) {
-                logCombat("✨ 目前 HP 與 MP 皆已全滿，無需補給！");
-                return;
-            }
-            state.gold -= 30;
-            state.hp = Math.min(rank.maxHp, state.hp + Math.round(rank.maxHp * 0.5));
-            state.mp = Math.min(rank.maxMp, state.mp + Math.round(rank.maxMp * 0.5));
-            playTone('skill');
-            logCombat("🧪 飲用能量補給劑！恢復 50% HP 與 MP！");
-            renderAll();
-            saveState();
-        }
-
-        function pokeMonster() {
-            const sprite = document.getElementById('monsterSprite');
-            sprite.classList.remove('animate-hit');
-            void sprite.offsetWidth;
-            sprite.classList.add('animate-hit');
-            logCombat(`👾 ${getCurrentMonster().name}：「想打敗我？先解出右邊的拉普拉斯轉換再說！」`);
-        }
-
-        // ==========================================
-        // 7. Visual Effects & UI Rendering
-        // ==========================================
-        function triggerMonsterHit(dmg, isCrit) {
-            const sprite = document.getElementById('monsterSprite');
-            sprite.classList.remove('animate-hit');
-            void sprite.offsetWidth;
-            sprite.classList.add('animate-hit');
-
-            const layer = document.getElementById('damageLayer');
-            const popup = document.createElement('div');
-            popup.className = `damage-popup font-black ${isCrit ? 'text-amber-300 text-3xl' : 'text-rose-400 text-2xl'} drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]`;
-            popup.innerHTML = isCrit ? `💥 暴擊 -${dmg}!` : `-${dmg}!`;
-            layer.appendChild(popup);
-            setTimeout(() => popup.remove(), 1100);
-        }
-
-        function triggerHeroHurt(dmg) {
-            const box = document.getElementById('heroAvatarBox');
-            if (box) {
-                box.classList.remove('animate-hit');
-                void box.offsetWidth;
-                box.classList.add('animate-hit');
-            }
-            const layer = document.getElementById('damageLayer');
-            if (layer) {
-                const popup = document.createElement('div');
-                popup.className = 'damage-popup font-black text-rose-500 text-xl drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]';
-                popup.innerHTML = `勇者受創 -${dmg} HP`;
-                layer.appendChild(popup);
-                setTimeout(() => popup.remove(), 1100);
-            }
-        }
-
-        function showTopBanner(mode, title, bodyHtml, showNextBtn, btnText = "看懂了，繼續下一題 ➔") {
-            const panel = document.getElementById('topBannerPanel');
-            const titleEl = document.getElementById('topBannerTitle');
-            const bodyEl = document.getElementById('topBannerBody');
-            const nextBtn = document.getElementById('topNextBtn');
-
-            panel.classList.remove(
-                'hidden',
-                'bg-amber-950/85', 'border-amber-400',
-                'bg-emerald-950/85', 'border-emerald-400',
-                'bg-rose-950/90', 'border-rose-400'
-            );
-
-            if (mode === 'hint') {
-                panel.classList.add('bg-amber-950/85', 'border-amber-400');
-                titleEl.className = 'font-black text-sm sm:text-base text-amber-300 flex items-center gap-1.5';
-            } else if (mode === 'success') {
-                panel.classList.add('bg-emerald-950/85', 'border-emerald-400');
-                titleEl.className = 'font-black text-sm sm:text-base text-emerald-300 flex items-center gap-1.5';
-            } else if (mode === 'error') {
-                panel.classList.add('bg-rose-950/90', 'border-rose-400');
-                titleEl.className = 'font-black text-sm sm:text-base text-rose-300 flex items-center gap-1.5';
-            }
-
-            titleEl.innerHTML = title;
-            bodyEl.innerHTML = bodyHtml;
-
-            if (showNextBtn) {
-                nextBtn.textContent = btnText;
-                nextBtn.classList.remove('hidden');
-            } else {
-                nextBtn.classList.add('hidden');
-            }
-        }
-
-        function hideTopBanner() {
-            const panel = document.getElementById('topBannerPanel');
-            if (panel) panel.classList.add('hidden');
-        }
-
-        function logCombat(msg) {
-            document.getElementById('combatLogText').textContent = msg;
-        }
-
-        function renderAll() {
-            const rank = getRankInfo();
-            const region = REGIONS[state.regionIdx];
-            const monster = getCurrentMonster();
-
-            // Clamp HP/MP
-            state.hp = Math.min(state.hp, rank.maxHp);
-            state.mp = Math.min(state.mp, rank.maxMp);
-
-            // Hero HUD
-            document.getElementById('heroAvatarBox').childNodes[0].textContent = rank.avatar;
-            document.getElementById('heroLvBadge').textContent = `Lv.${state.lv}`;
-            document.getElementById('heroTitle').textContent = rank.title;
-            document.getElementById('heroAtk').textContent = rank.atk;
-            document.getElementById('heroGold').textContent = state.gold;
-            document.getElementById('heroPerkText').textContent = `被動天賦：${rank.perk}`;
-
-            document.getElementById('hpText').textContent = `${state.hp} / ${rank.maxHp}`;
-            document.getElementById('hpBar').style.width = `${(state.hp / rank.maxHp) * 100}%`;
-
-            document.getElementById('mpText').textContent = `${state.mp} / ${rank.maxMp}`;
-            document.getElementById('mpBar').style.width = `${(state.mp / rank.maxMp) * 100}%`;
-
-            const expCap = state.lv >= RANKS.length ? 100 : rank.expReq;
-            const expDisplay = state.lv >= RANKS.length ? "MAX" : `${state.exp} / ${rank.expReq}`;
-            const expPct = state.lv >= RANKS.length ? 100 : Math.min(100, (state.exp / rank.expReq) * 100);
-            document.getElementById('expText').textContent = expDisplay;
-            document.getElementById('expBar').style.width = `${expPct}%`;
-
-            // Regions Bar
-            document.getElementById('stageProgressBadge').textContent = `第 ${state.monsterIdx + 1} / ${region.monsters.length} 關`;
-            document.getElementById('regionDesc').textContent = region.desc;
-            const regContainer = document.getElementById('regionButtons');
-            regContainer.innerHTML = REGIONS.map((r, idx) => {
-                const active = idx === state.regionIdx;
-                return `
-                    <button onclick="selectRegion(${idx})" class="p-2 rounded-xl border text-left transition active:scale-95 ${
-                        active 
-                        ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200 shadow-md glow-cyan' 
-                        : 'bg-slate-950/70 border-slate-700/80 text-slate-400 hover:border-slate-500 hover:text-slate-200'
-                    }">
-                        <div class="font-bold text-xs sm:text-sm truncate">${r.name}</div>
-                        <div class="text-[10px] font-mono-code opacity-80">${r.subtitle}</div>
-                    </button>
-                `;
-            }).join('');
-
-            // Monster Stage
-            document.getElementById('monsterBadge').textContent = monster.type;
-            document.getElementById('monsterName').textContent = monster.name;
-            document.getElementById('monsterHpText').textContent = `${state.monsterHp} / ${state.monsterMaxHp}`;
-            document.getElementById('monsterHpBar').style.width = `${(state.monsterHp / state.monsterMaxHp) * 100}%`;
-            document.getElementById('monsterTrait').textContent = monster.trait;
-            document.getElementById('monsterSprite').textContent = monster.sprite;
-
-            const buffBanner = document.getElementById('buffBanner');
-            if (state.critBuff) buffBanner.classList.remove('hidden');
-            else buffBanner.classList.add('hidden');
-
-            // Question & Options
-            const q = state.currentQuestion;
-            document.getElementById('qTag').textContent = q.tag;
-            document.getElementById('comboBadge').textContent = `🔥 連擊 Combo: ${state.combo}`;
-            document.getElementById('questionText').innerHTML = renderMathInString(q.prompt);
-
-            const labels = ['A', 'B', 'C', 'D'];
-            const optsGrid = document.getElementById('optionsGrid');
-            optsGrid.innerHTML = state.shuffledOptions.map((opt, idx) => {
-                const isElim = state.eliminatedIndices.includes(idx);
-                let cardStyle = "bg-slate-800/85 hover:bg-slate-800 border-slate-600/90 hover:border-cyan-400 text-slate-100 cursor-pointer";
-                
-                if (isElim) {
-                    cardStyle = "bg-slate-950/50 border-slate-800 text-slate-600 opacity-40 cursor-not-allowed line-through";
-                } else if (state.answered) {
-                    if (opt.isCorrect) {
-                        cardStyle = "bg-emerald-900/60 border-emerald-400 text-emerald-100 ring-2 ring-emerald-400/50";
-                    } else {
-                        cardStyle = "bg-slate-900/50 border-slate-800 text-slate-500 opacity-60";
-                    }
-                }
-
-                return `
-                    <button onclick="submitAnswer(${idx})" ${state.answered || isElim ? 'disabled' : ''} class="p-3.5 rounded-2xl border-2 text-left transition-all flex items-center gap-3 active:scale-[0.98] ${cardStyle}">
-                        <span class="w-7 h-7 rounded-lg bg-slate-950/80 border border-slate-700 flex items-center justify-center font-mono-code font-bold text-xs shrink-0 text-cyan-300">
-                            ${labels[idx]}
-                        </span>
-                        <div class="text-sm sm:text-base overflow-x-auto py-0.5">
-                            ${renderMathInString(opt.text)}
-                        </div>
-                    </button>
-                `;
-            }).join('');
-        }
-
-        // ==========================================
-        // 8. Modals & Reset Handling
-        // ==========================================
-        function openFormulaModal() {
-            const modal = document.getElementById('formulaModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeFormulaModal() {
-            const modal = document.getElementById('formulaModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function showEventModal(icon, title, descHtml) {
-            document.getElementById('eventIcon').textContent = icon;
-            document.getElementById('eventTitle').textContent = title;
-            document.getElementById('eventDesc').innerHTML = descHtml;
-            const modal = document.getElementById('eventModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeEventModal() {
-            const modal = document.getElementById('eventModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function resetGameConfirm() {
-            // Custom modal instead of window.confirm()
-            document.getElementById('eventIcon').textContent = "⚠️";
-            document.getElementById('eventTitle').textContent = "確定要重置冒險進度嗎？";
-            document.getElementById('eventDesc').innerHTML = `
-                這將會清除目前的等級、經驗值與金幣，回到 <strong>Lv.1 s域見習實習生</strong>。<br><br>
-                <div class="flex gap-3 mt-2">
-                    <button onclick="closeEventModal()" class="flex-1 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-sm">取消</button>
-                    <button onclick="executeReset()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm">確定重置</button>
-                </div>
-            `;
-            document.getElementById('eventConfirmBtn').classList.add('hidden');
-            const modal = document.getElementById('eventModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function executeReset() {
-            clearAutoNextTimer();
-            document.getElementById('eventConfirmBtn').classList.remove('hidden');
-            closeEventModal();
-            localStorage.removeItem('laplace_rpg_save_v1');
-            state = {
-                lv: 1, exp: 0, hp: 100, mp: 60, gold: 30, combo: 0,
-                regionIdx: 0, monsterIdx: 0, monsterHp: 55, monsterMaxHp: 55,
-                critBuff: false, hintUsed: false, answered: false, currentQuestion: null,
-                shuffledOptions: [], usedQuestionIndices: [], eliminatedIndices: []
-            };
-            hideTopBanner();
-            spawnMonster(true);
-            logCombat("🔄 進度已重置，歡迎重新踏上 s 域勇者之路！");
-        }
-
-        // Initialize on Window Load
-        window.onload = function() {
-            buildAppendixTables();
-            loadState();
-            if (!state.currentQuestion) {
-                spawnMonster(true);
-            } else {
-                renderAll();
-            }
-        };
-    </script>
+      }
+      state.monsterHp = getCurrentMonster().maxHp;
+    }
+
+    function gainExp(amount) {
+      state.exp += amount;
+      let needed = state.lv * 100;
+      while (state.exp >= needed) {
+        state.exp -= needed;
+        state.lv += 1;
+        state.maxHp += 15;
+        state.maxMp += 10;
+        state.hp = state.maxHp;
+        state.mp = state.maxMp;
+        state.atk += 6;
+        needed = state.lv * 100;
+        playSfx("levelup");
+        addLog(`🌟 <strong>LEVEL UP！升至 Lv.${state.lv}！</strong> 生命/算力全滿，基礎攻擊提升至 ${state.atk}！`);
+      }
+    }
+
+    function triggerMonsterHit() {
+      const sprite = document.getElementById("monsterSprite");
+      sprite.classList.remove("anim-hit");
+      void sprite.offsetWidth;
+      sprite.classList.add("anim-hit");
+    }
+
+    /* ========= 7. Tactical Skills ========= */
+    function useSkillHint() {
+      if (state.answered || state.mp < 10) return;
+      state.mp -= 10;
+      showTopHint(currentQ.hint);
+      addLog("🔍 發動「查表提示」，公式已顯示於題目上方！");
+      saveState();
+      updateUI();
+    }
+
+    function useSkillEliminate() {
+      if (state.answered || state.mp < 15 || state.eliminatedIndices.length > 0) return;
+      state.mp -= 15;
+      const wrongPool = [0, 1, 2, 3].filter(i => i !== currentQ.answer);
+      wrongPool.sort(() => Math.random() - 0.5);
+      state.eliminatedIndices = wrongPool.slice(0, 2);
+      renderOptions();
+      addLog("⚖️ 發動「初值定理驗算」，已排除 2 個不合理的錯誤選項！");
+      saveState();
+      updateUI();
+    }
+
+    function useSkillCrit() {
+      if (state.answered || state.mp < 20 || state.critMode) return;
+      state.mp -= 20;
+      state.critMode = true;
+      addLog("⚔️ 蓄力「s域暴擊斬」！下一擊答對將造成 200% 傷害！");
+      saveState();
+      updateUI();
+    }
+
+    /* ========= 8. UI Rendering & Appendix ========= */
+    function updateUI() {
+      document.getElementById("heroLvBadge").textContent = `Lv.${state.lv}`;
+      document.getElementById("heroRank").textContent = getRankTitle(state.lv);
+
+      document.getElementById("hpText").textContent = `${state.hp} / ${state.maxHp}`;
+      document.getElementById("hpBar").style.width = `${(state.hp / state.maxHp) * 100}%`;
+
+      document.getElementById("mpText").textContent = `${state.mp} / ${state.maxMp}`;
+      document.getElementById("mpBar").style.width = `${(state.mp / state.maxMp) * 100}%`;
+
+      const expNeeded = state.lv * 100;
+      document.getElementById("expText").textContent = `${state.exp} / ${expNeeded}`;
+      document.getElementById("expBar").style.width = `${Math.min(100, (state.exp / expNeeded) * 100)}%`;
+
+      document.getElementById("atkText").textContent = state.atk;
+      document.getElementById("comboText").textContent = state.combo;
+      document.getElementById("killsText").textContent = state.kills;
+
+      // Regions
+      const rList = document.getElementById("regionList");
+      rList.innerHTML = "";
+      REGIONS.forEach(reg => {
+        const btn = document.createElement("button");
+        btn.className = "region-btn" + (reg.id === state.regionId ? " active" : "");
+        btn.innerHTML = `
+          <div class="r-title"><span>${reg.name}</span><span>${reg.id === state.regionId ? "📍 討伐中" : "前往 ➔"}</span></div>
+          <div class="r-sub">${reg.sub}</div>
+        `;
+        btn.onclick = () => selectRegion(reg.id);
+        rList.appendChild(btn);
+      });
+
+      // Monster
+      const reg = REGIONS[state.regionId];
+      const monster = getCurrentMonster();
+      document.getElementById("monsterStageTag").textContent = `${reg.name} · 第 ${state.monsterIdx + 1}/${reg.monsters.length} 關`;
+      document.getElementById("monsterName").textContent = monster.name;
+      document.getElementById("monsterDesc").textContent = monster.desc;
+      document.getElementById("monsterSprite").textContent = monster.sprite;
+      document.getElementById("monsterHpText").textContent = `${state.monsterHp} / ${monster.maxHp}`;
+      document.getElementById("monsterHpBar").style.width = `${(state.monsterHp / monster.maxHp) * 100}%`;
+
+      // Skills
+      document.getElementById("skillHintBtn").disabled = state.answered || state.mp < 10;
+      document.getElementById("skillElimBtn").disabled = state.answered || state.mp < 15 || state.eliminatedIndices.length > 0;
+      const critBtn = document.getElementById("skillCritBtn");
+      critBtn.disabled = state.answered || state.mp < 20 || state.critMode;
+      critBtn.classList.toggle("crit-active", state.critMode);
+    }
+
+    function toggleAppendix(open) {
+      document.getElementById("appendixModal").classList.toggle("open", open);
+    }
+
+    function buildAppendixTables() {
+      const basicRows = [
+        ["1", "<span class='frac'><span class='num'>1</span><span class='den'>s</span></span>", "t<sup>n</sup>", "<span class='frac'><span class='num'>n!</span><span class='den'>s<sup>n+1</sup></span></span>"],
+        ["e<sup>at</sup>", "<span class='frac'><span class='num'>1</span><span class='den'>s - a</span></span>", "e<sup>at</sup>t<sup>n</sup>", "<span class='frac'><span class='num'>n!</span><span class='den'>(s - a)<sup>n+1</sup></span></span>"],
+        ["sin(ωt)", "<span class='frac'><span class='num'>ω</span><span class='den'>s<sup>2</sup> + ω<sup>2</sup></span></span>", "e<sup>at</sup>sin(ωt)", "<span class='frac'><span class='num'>ω</span><span class='den'>(s - a)<sup>2</sup> + ω<sup>2</sup></span></span>"],
+        ["cos(ωt)", "<span class='frac'><span class='num'>s</span><span class='den'>s<sup>2</sup> + ω<sup>2</sup></span></span>", "e<sup>at</sup>cos(ωt)", "<span class='frac'><span class='num'>s - a</span><span class='den'>(s - a)<sup>2</sup> + ω<sup>2</sup></span></span>"],
+        ["sinh(at)", "<span class='frac'><span class='num'>a</span><span class='den'>s<sup>2</sup> - a<sup>2</sup></span></span>", "t sin(ωt)", "<span class='frac'><span class='num'>2ωs</span><span class='den'>(s<sup>2</sup> + ω<sup>2</sup>)<sup>2</sup></span></span>"],
+        ["cosh(at)", "<span class='frac'><span class='num'>s</span><span class='den'>s<sup>2</sup> - a<sup>2</sup></span></span>", "t cos(ωt)", "<span class='frac'><span class='num'>s<sup>2</sup> - ω<sup>2</sup></span><span class='den'>(s<sup>2</sup> + ω<sup>2</sup>)<sup>2</sup></span></span>"],
+        ["u(t - a)", "<span class='frac'><span class='num'>e<sup>-as</sup></span><span class='den'>s</span></span>", "δ(t - a)", "e<sup>-as</sup>"]
+      ];
+      let bHtml = "<tr><th>f(t)</th><th>F(s)</th><th>f(t)</th><th>F(s)</th></tr>";
+      basicRows.forEach(r => {
+        bHtml += `<tr><td class="math">${r[0]}</td><td class="math">${r[1]}</td><td class="math">${r[2]}</td><td class="math">${r[3]}</td></tr>`;
+      });
+      document.getElementById("basicTable").innerHTML = bHtml;
+
+      const propRows = [
+        ["第一平移定理", "e<sup>at</sup>f(t)", "F(s - a)"],
+        ["微分定理（一階/二階）", "f'(t) / f''(t)", "sF(s) - f(0) / s<sup>2</sup>F(s) - sf(0) - f'(0)"],
+        ["第二平移（標準/第二形式）", "f(t - a)u(t - a) / g(t)u(t - a)", "e<sup>-as</sup>F(s) / e<sup>-as</sup><span class='laplace-sym'>L</span>{g(t + a)}"],
+        ["摺積定理", "(f * g)(t) = ∫<sub>0</sub><sup>t</sup> f(τ)g(t - τ)dτ", "F(s)G(s)"],
+        ["初值定理 / 終值定理", "f(0⁺) / f(∞)", "lim<sub>s→∞</sub> sF(s) / lim<sub>s→0</sub> sF(s)"]
+      ];
+      let pHtml = "<tr><th>性質名稱</th><th>時域 f(t)</th><th>s 域 F(s)</th></tr>";
+      propRows.forEach(r => {
+        pHtml += `<tr><td><strong>${r[0]}</strong></td><td class="math">${r[1]}</td><td class="math">${r[2]}</td></tr>`;
+      });
+      document.getElementById("propTable").innerHTML = pHtml;
+    }
+
+    /* ========= 9. Init ========= */
+    buildAppendixTables();
+    if (!getCurrentMonster()) {
+      state.regionId = 0;
+      state.monsterIdx = 0;
+      state.monsterHp = REGIONS[0].monsters[0].maxHp;
+    }
+    addLog("🎮 歡迎來到《s域勇者》！點擊選項發動攻擊，答錯或提示皆會在題目上方顯示。");
+    loadNextQuestion();
+  </script>
 </body>
 </html>
