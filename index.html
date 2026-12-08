@@ -3,21 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>s域勇者：拉普拉斯轉換大冒險</title>
+  <title>楓之谷：s域冒險島（拉普拉斯轉換闖關 RPG）</title>
   <style>
     :root {
-      --bg-dark: #0b1120;
-      --bg-card: #111827;
-      --bg-panel: #1e293b;
-      --border: #334155;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --cyan: #38bdf8;
-      --indigo: #818cf8;
-      --emerald: #34d399;
-      --amber: #fbbf24;
-      --rose: #fb7185;
-      --purple: #c084fc;
+      /* MapleStory Classic Retro Palette */
+      --sky-top: #4facfe;
+      --sky-bottom: #a6c1ee;
+      --grass-top: #7ed957;
+      --grass-border: #3d8b37;
+      --dirt-bg: #c68642;
+      --wood-dark: #5c3a21;
+      --wood-med: #8b5a2b;
+      --wood-light: #d29b63;
+      --ui-cream: #fffdf5;
+      --ui-cream-dark: #f3ead3;
+      --ui-border: #6e4726;
+      --maple-orange: #ff8c00;
+      --maple-gold: #ffd700;
+      --hp-red: #ff3b30;
+      --mp-blue: #007aff;
+      --exp-yellow: #ffcc00;
+      --text-dark: #2c1a0e;
+      --text-muted: #6b4c35;
     }
 
     * {
@@ -27,13 +34,38 @@
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #172554 0%, var(--bg-dark) 55%);
-      color: var(--text-main);
+      font-family: "Microsoft JhengHei", "PingFang TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(180deg, #56ccf2 0%, #87ceeb 45%, #c2f0c2 75%, #8bc34a 100%);
+      color: var(--text-dark);
       min-height: 100vh;
-      line-height: 1.6;
-      padding-bottom: 40px;
+      line-height: 1.55;
+      padding-bottom: 105px; /* Space for classic bottom status bar */
+      position: relative;
+      overflow-x: hidden;
     }
+
+    /* Decorative Floating Clouds */
+    .cloud {
+      position: fixed;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 50px;
+      z-index: 0;
+      pointer-events: none;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    }
+    .cloud::before, .cloud::after {
+      content: "";
+      position: absolute;
+      background: inherit;
+      border-radius: 50%;
+    }
+    .c1 { width: 130px; height: 42px; top: 75px; left: 6%; }
+    .c1::before { width: 55px; height: 55px; top: -26px; left: 18px; }
+    .c1::after { width: 42px; height: 42px; top: -18px; right: 20px; }
+
+    .c2 { width: 160px; height: 48px; top: 120px; right: 8%; }
+    .c2::before { width: 65px; height: 65px; top: -30px; left: 25px; }
+    .c2::after { width: 50px; height: 50px; top: -22px; right: 25px; }
 
     /* Native Math Formatting (Zero External Dependencies) */
     .math {
@@ -43,6 +75,7 @@
       vertical-align: middle;
       gap: 2px;
       letter-spacing: 0.02em;
+      font-weight: 600;
     }
     .frac {
       display: inline-flex;
@@ -73,15 +106,16 @@
       margin-right: 1px;
     }
 
-    /* Header */
+    /* MapleStory Wooden Top Navbar */
     header {
-      background: rgba(15, 23, 42, 0.9);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 20px;
+      background: linear-gradient(180deg, #9c6635 0%, #6e421d 100%);
+      border-bottom: 4px solid #42250e;
+      padding: 10px 18px;
       position: sticky;
       top: 0;
       z-index: 50;
-      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+      color: #fff;
     }
     .header-inner {
       max-width: 1120px;
@@ -90,68 +124,72 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
     }
-    .brand-icon {
+    .maple-leaf-badge {
       font-size: 28px;
-      background: linear-gradient(135deg, #0284c7, #6366f1);
+      background: linear-gradient(135deg, #ff9900, #ff5500);
+      border: 2px solid #fff3b0;
       width: 44px;
       height: 44px;
       border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.3);
+      box-shadow: 0 3px 0 #993300;
     }
     .brand h1 {
-      font-size: 1.15rem;
-      font-weight: 800;
-      background: linear-gradient(90deg, #7dd3fc, #c4b5fd);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      font-size: 1.18rem;
+      font-weight: 900;
+      color: #ffe66d;
+      text-shadow: 1px 2px 0 #3d1e06;
     }
     .brand p {
       font-size: 0.78rem;
-      color: var(--text-muted);
+      color: #f8e5c2;
     }
     .header-actions {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
     }
-    .btn-tool {
-      background: var(--bg-panel);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-      padding: 7px 13px;
+    .btn-maple {
+      background: linear-gradient(180deg, #fff8e7 0%, #e6d2a8 100%);
+      color: #4a2c11;
+      border: 2px solid #4a2c11;
+      box-shadow: 0 3px 0 #4a2c11;
+      padding: 6px 12px;
       border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 600;
+      font-size: 0.84rem;
+      font-weight: 800;
       cursor: pointer;
-      transition: all 0.15s;
+      transition: transform 0.1s;
     }
-    .btn-tool:hover {
-      border-color: var(--cyan);
-      background: #273549;
+    .btn-maple:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #4a2c11;
     }
-    .btn-tool.highlight {
-      border-color: rgba(251, 191, 36, 0.5);
-      color: var(--amber);
+    .btn-maple.orange {
+      background: linear-gradient(180deg, #ffb703 0%, #fb8500 100%);
+      color: #fff;
+      text-shadow: 1px 1px 0 #7c2d12;
     }
 
-    /* Container */
+    /* Main Container */
     .container {
       max-width: 1120px;
-      margin: 20px auto 0;
+      margin: 18px auto 0;
       padding: 0 16px;
       display: grid;
-      grid-template-columns: 310px 1fr;
-      gap: 20px;
+      grid-template-columns: 300px 1fr;
+      gap: 18px;
+      position: relative;
+      z-index: 5;
     }
     @media (max-width: 880px) {
       .container {
@@ -159,235 +197,335 @@
       }
     }
 
-    /* Cards */
-    .card {
-      background: rgba(17, 24, 39, 0.92);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    /* MapleStory UI Window Card */
+    .maple-window {
+      background: var(--ui-cream);
+      border: 3px solid var(--ui-border);
+      border-radius: 14px;
+      padding: 15px;
+      box-shadow: 0 6px 0 rgba(74, 44, 17, 0.35), inset 0 0 0 2px #fff;
     }
-    .card-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--cyan);
+    .window-bar {
+      background: linear-gradient(90deg, #ff8c00, #ffb703);
+      color: #fff;
+      text-shadow: 1px 1px 0 #7c2d12;
+      font-weight: 900;
+      font-size: 0.92rem;
+      padding: 5px 12px;
+      border-radius: 8px;
+      border: 2px solid var(--ui-border);
       margin-bottom: 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
 
-    /* Hero Stats */
-    .hero-profile {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-    .hero-avatar {
-      font-size: 36px;
-      width: 58px;
-      height: 58px;
-      background: linear-gradient(135deg, #1e293b, #312e81);
-      border: 2px solid var(--indigo);
-      border-radius: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .hero-rank {
-      display: inline-block;
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--amber);
-      background: rgba(251, 191, 36, 0.14);
-      padding: 2px 8px;
-      border-radius: 999px;
-      margin-top: 2px;
-    }
-
-    .stat-row {
-      margin-bottom: 10px;
-    }
-    .stat-label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.82rem;
-      margin-bottom: 4px;
-      color: var(--text-muted);
-    }
-    .stat-label strong {
-      color: var(--text-main);
-    }
-    .bar-track {
-      width: 100%;
-      height: 10px;
-      background: #0f172a;
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1px solid #1e293b;
-    }
-    .bar-fill {
-      height: 100%;
-      transition: width 0.35s ease;
-    }
-    .bar-hp { background: linear-gradient(90deg, #10b981, #34d399); }
-    .bar-mp { background: linear-gradient(90deg, #0284c7, #38bdf8); }
-    .bar-exp { background: linear-gradient(90deg, #d97706, #fbbf24); }
-    .bar-boss { background: linear-gradient(90deg, #e11d48, #fb7185); }
-
-    .hero-metrics {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-      text-align: center;
-    }
-    .metric-box {
-      background: var(--bg-panel);
-      padding: 8px 4px;
-      border-radius: 10px;
-    }
-    .metric-box span {
-      display: block;
-      font-size: 0.72rem;
-      color: var(--text-muted);
-    }
-    .metric-box strong {
-      font-size: 1rem;
-      color: var(--cyan);
-    }
-
-    /* Region Selector */
+    /* World Map / Stage Nodes */
     .region-list {
       display: flex;
       flex-direction: column;
       gap: 8px;
-      margin-top: 10px;
     }
     .region-btn {
       text-align: left;
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      padding: 10px 12px;
+      background: var(--ui-cream-dark);
+      border: 2px solid #b08968;
+      color: var(--text-dark);
+      padding: 9px 11px;
       border-radius: 10px;
       cursor: pointer;
-      transition: all 0.15s;
+      transition: all 0.12s;
     }
     .region-btn:hover {
-      border-color: var(--cyan);
+      border-color: var(--maple-orange);
+      background: #fff3d1;
     }
     .region-btn.active {
-      background: linear-gradient(135deg, rgba(14, 165, 233, 0.2), rgba(99, 102, 241, 0.2));
-      border-color: var(--cyan);
+      background: linear-gradient(180deg, #fff0b3 0%, #ffd966 100%);
+      border: 2.5px solid #d97706;
+      box-shadow: 0 3px 0 #b45309;
     }
-    .region-btn .r-title {
-      font-weight: 700;
+    .r-title {
+      font-weight: 900;
       font-size: 0.9rem;
       display: flex;
       justify-content: space-between;
+      align-items: center;
     }
-    .region-btn .r-sub {
-      font-size: 0.76rem;
+    .r-sub {
+      font-size: 0.75rem;
       color: var(--text-muted);
       margin-top: 2px;
     }
 
-    /* Battle Arena */
-    .monster-stage {
-      background: linear-gradient(180deg, rgba(30, 41, 59, 0.75) 0%, rgba(15, 23, 42, 0.9) 100%);
-      border: 1px solid var(--border);
+    /* Stage Progress Tracker */
+    .stage-pills {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .stage-pill {
+      flex: 1;
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 4px;
+      border-radius: 6px;
+      background: #e2d5b7;
+      border: 1px solid #a68a64;
+      color: #5c4028;
+    }
+    .stage-pill.cleared {
+      background: #86efac;
+      border-color: #16a34a;
+      color: #14532d;
+    }
+    .stage-pill.current {
+      background: #ff9f1c;
+      border-color: #9a3412;
+      color: #fff;
+    }
+
+    /* MapleStory Field / Battle Ground */
+    .maple-field {
+      background: linear-gradient(180deg, #cceeff 0%, #eaf8ff 65%, #8ce99a 65%, #51cf66 78%, #d4a373 78%, #bc8a5f 100%);
+      border: 3px solid var(--ui-border);
       border-radius: 14px;
       padding: 16px;
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+      min-height: 175px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 16px;
-      position: relative;
-      overflow: hidden;
+      gap: 14px;
+      box-shadow: inset 0 -4px 0 #8d5b32;
     }
-    .monster-info {
+    .field-sign {
+      background: rgba(255, 253, 245, 0.94);
+      border: 2.5px solid var(--ui-border);
+      border-radius: 12px;
+      padding: 10px 14px;
       flex: 1;
+      box-shadow: 0 4px 0 rgba(92, 58, 33, 0.25);
     }
-    .monster-badge {
+    .monster-name-tag {
       display: inline-block;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 6px;
-      background: rgba(244, 63, 94, 0.18);
-      color: var(--rose);
-      margin-bottom: 4px;
-    }
-    .monster-name {
-      font-size: 1.2rem;
+      background: #2c1a0e;
+      color: #ffd700;
+      font-size: 0.78rem;
       font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 6px;
       margin-bottom: 4px;
     }
     .monster-desc {
       font-size: 0.82rem;
-      color: var(--text-muted);
-      margin-bottom: 10px;
+      color: #4a2c11;
+      margin-bottom: 8px;
     }
-    .monster-sprite {
-      font-size: 62px;
-      width: 96px;
-      height: 96px;
-      background: rgba(15, 23, 42, 0.7);
-      border: 2px solid rgba(251, 113, 133, 0.35);
-      border-radius: 20px;
+    .hp-track {
+      width: 100%;
+      max-width: 280px;
+      height: 14px;
+      background: #3d2514;
+      border: 2px solid #2c1a0e;
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+    .hp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ff4d4d, #ff8566);
+      transition: width 0.3s ease;
+    }
+    .hp-text {
+      font-size: 0.74rem;
+      font-weight: 900;
+      color: #7f1d1d;
+      margin-top: 2px;
+    }
+
+    /* Battle Characters on Grass */
+    .field-actors {
       display: flex;
+      align-items: flex-end;
+      gap: 14px;
+      padding-bottom: 8px;
+    }
+    .actor-box {
+      display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
+    }
+    .actor-sprite {
+      font-size: 56px;
+      line-height: 1;
+      filter: drop-shadow(0 5px 2px rgba(0,0,0,0.28));
       user-select: none;
       transition: transform 0.15s;
     }
+    .actor-label {
+      background: rgba(0, 0, 0, 0.72);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 4px;
+      margin-top: 4px;
+      white-space: nowrap;
+    }
 
-    @keyframes shake {
+    @keyframes bounceIdle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    .idle-anim {
+      animation: bounceIdle 1.6s infinite ease-in-out;
+    }
+    @keyframes hitShake {
       0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-8px) rotate(-4deg); }
-      75% { transform: translateX(8px) rotate(4deg); }
+      25% { transform: translateX(-10px) rotate(-6deg); }
+      75% { transform: translateX(10px) rotate(6deg); }
     }
     .anim-hit {
-      animation: shake 0.32s ease;
-      border-color: var(--amber) !important;
-      box-shadow: 0 0 20px rgba(251, 191, 36, 0.5);
+      animation: hitShake 0.35s ease;
     }
 
-    /* Top Feedback & Hint Banner (Positioned ABOVE Question) */
+
+    /* Floating Maple Leaves & Boss Aura */
+    @keyframes leafFall {
+      0% { transform: translateY(-10vh) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.85; }
+      85% { opacity: 0.85; }
+      100% { transform: translateY(105vh) rotate(360deg); opacity: 0; }
+    }
+    .maple-leaf-fall {
+      position: fixed;
+      top: -10vh;
+      font-size: 18px;
+      pointer-events: none;
+      z-index: 1;
+      animation: leafFall linear infinite;
+    }
+    .boss-aura {
+      box-shadow: 0 0 18px rgba(255, 69, 0, 0.65), 0 5px 2px rgba(0, 0, 0, 0.35) !important;
+      border-radius: 50%;
+    }
+    .stage-complete-toast {
+      background: #fef08a;
+      border: 2px solid #ca8a04;
+      color: #713f12;
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      display: inline-block;
+    }
+
+    /* Floating Damage Number */
+    .dmg-float {
+      position: absolute;
+      right: 45px;
+      top: 22px;
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: #ff4500;
+      text-shadow: 2px 2px 0 #fff, -1px -1px 0 #fff, 0 3px 6px rgba(0,0,0,0.4);
+      pointer-events: none;
+      animation: floatUp 0.9s forwards ease-out;
+      z-index: 20;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(0.8); }
+      40% { transform: translateY(-18px) scale(1.15); }
+      100% { opacity: 0; transform: translateY(-38px) scale(1); }
+    }
+
+    /* Stage Clear Overlay Modal / Banner */
+    #stageClearOverlay {
+      display: none;
+      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+      border: 3.5px solid #d97706;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 14px;
+      text-align: center;
+      box-shadow: 0 6px 0 #92400e;
+      animation: popIn 0.25s ease;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.94); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .clear-banner-title {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: #d97706;
+      text-shadow: 1px 1px 0 #fef08a;
+      margin-bottom: 4px;
+    }
+    .clear-rewards {
+      display: inline-flex;
+      gap: 12px;
+      background: #fff;
+      border: 2px solid #f59e0b;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: #78350f;
+      margin: 8px 0 12px;
+    }
+    .btn-next-stage {
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+      color: #fff;
+      text-shadow: 1px 1px 0 #14532d;
+      border: 2.5px solid #14532d;
+      box-shadow: 0 4px 0 #14532d;
+      padding: 10px 24px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .btn-next-stage:hover {
+      filter: brightness(1.06);
+    }
+    .btn-next-stage:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #14532d;
+    }
+
+    /* TOP FEEDBACK & HINT PANEL (Placed directly ABOVE Question) */
     #topBannerPanel {
       display: none;
       margin-bottom: 14px;
       border-radius: 12px;
-      padding: 14px 16px;
-      animation: fadeIn 0.2s ease;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(-6px); }
-      to { opacity: 1; transform: translateY(0); }
+      padding: 13px 15px;
+      animation: popIn 0.2s ease;
     }
     .banner-hint {
-      background: rgba(245, 158, 11, 0.14);
-      border: 1.5px solid rgba(251, 191, 36, 0.65);
-      color: #fef3c7;
+      background: #fff9db;
+      border: 2.5px solid #f59e0b;
+      color: #5c3a21;
     }
     .banner-wrong {
-      background: rgba(225, 29, 72, 0.15);
-      border: 1.5px solid rgba(251, 113, 133, 0.75);
-      color: #ffe4e6;
+      background: #fff1f2;
+      border: 2.5px solid #e11d48;
+      color: #881337;
     }
     .banner-correct {
-      background: rgba(16, 185, 129, 0.16);
-      border: 1.5px solid rgba(52, 211, 153, 0.7);
-      color: #d1fae5;
+      background: #ecfdf5;
+      border: 2.5px solid #10b981;
+      color: #065f46;
     }
     .banner-header {
-      font-weight: 800;
-      font-size: 0.96rem;
+      font-weight: 900;
+      font-size: 0.95rem;
       margin-bottom: 6px;
       display: flex;
       align-items: center;
@@ -396,72 +534,64 @@
     .compare-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin: 10px 0;
+      gap: 8px;
+      margin: 8px 0;
     }
     @media (max-width: 600px) {
-      .compare-grid {
-        grid-template-columns: 1fr;
-      }
+      .compare-grid { grid-template-columns: 1fr; }
     }
     .compare-box {
-      padding: 8px 12px;
+      padding: 8px 10px;
       border-radius: 8px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
+      background: #fff;
     }
-    .compare-user {
-      background: rgba(225, 29, 72, 0.22);
-      border: 1px solid rgba(251, 113, 133, 0.45);
-    }
-    .compare-ans {
-      background: rgba(16, 185, 129, 0.22);
-      border: 1px solid rgba(52, 211, 153, 0.45);
-    }
+    .compare-user { border: 2px solid #fda4af; }
+    .compare-ans { border: 2px solid #6ee7b7; }
     .exp-detail {
-      background: rgba(15, 23, 42, 0.65);
-      padding: 10px 12px;
+      background: #fff;
+      padding: 9px 12px;
       border-radius: 8px;
-      font-size: 0.9rem;
-      color: #f1f5f9;
-      border-left: 3px solid var(--amber);
-      margin-top: 8px;
+      font-size: 0.88rem;
+      color: #2c1a0e;
+      border-left: 4px solid #f59e0b;
+      margin-top: 6px;
     }
     .btn-next-q {
-      margin-top: 12px;
-      background: linear-gradient(90deg, #f59e0b, #d97706);
-      color: #0f172a;
-      font-weight: 800;
-      border: none;
-      padding: 9px 18px;
+      margin-top: 10px;
+      background: linear-gradient(180deg, #ffb703 0%, #fb8500 100%);
+      color: #fff;
+      text-shadow: 1px 1px 0 #7c2d12;
+      font-weight: 900;
+      border: 2px solid #7c2d12;
+      box-shadow: 0 3px 0 #7c2d12;
+      padding: 7px 16px;
       border-radius: 8px;
       cursor: pointer;
-      font-size: 0.92rem;
-      transition: transform 0.1s;
-    }
-    .btn-next-q:hover {
-      transform: scale(1.02);
+      font-size: 0.9rem;
     }
 
     /* Question Box */
     .question-box {
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-      margin-bottom: 14px;
+      background: #fff;
+      border: 2.5px solid #b08968;
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 12px;
     }
     .q-meta {
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-size: 0.78rem;
-      color: var(--cyan);
-      margin-bottom: 8px;
+      font-weight: 800;
+      color: #b45309;
+      margin-bottom: 6px;
     }
     .q-text {
-      font-size: 1.08rem;
-      font-weight: 600;
-      color: var(--text-main);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-dark);
     }
 
     /* Options Grid */
@@ -469,55 +599,58 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     @media (max-width: 640px) {
-      .options-grid {
-        grid-template-columns: 1fr;
-      }
+      .options-grid { grid-template-columns: 1fr; }
     }
     .opt-btn {
-      background: var(--bg-panel);
-      border: 1.5px solid var(--border);
-      color: var(--text-main);
-      padding: 13px 15px;
-      border-radius: 12px;
+      background: linear-gradient(180deg, #ffffff 0%, #f5ebd6 100%);
+      border: 2px solid #8b5a2b;
+      box-shadow: 0 3px 0 #8b5a2b;
+      color: var(--text-dark);
+      padding: 11px 13px;
+      border-radius: 10px;
       text-align: left;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
+      font-weight: 600;
       cursor: pointer;
       display: flex;
       align-items: center;
       gap: 10px;
-      transition: all 0.15s;
+      transition: all 0.1s;
     }
     .opt-btn:hover:not(:disabled) {
-      border-color: var(--cyan);
-      background: #26354d;
+      background: #fff3cd;
+      border-color: #d97706;
       transform: translateY(-1px);
     }
     .opt-btn:disabled {
       cursor: not-allowed;
-      opacity: 0.78;
+      opacity: 0.82;
     }
     .opt-btn.eliminated {
-      opacity: 0.25;
+      opacity: 0.28;
       text-decoration: line-through;
     }
     .opt-btn.opt-correct {
-      background: rgba(16, 185, 129, 0.22);
-      border-color: var(--emerald);
+      background: #dcfce7;
+      border-color: #16a34a;
+      box-shadow: 0 3px 0 #16a34a;
     }
     .opt-btn.opt-wrong {
-      background: rgba(225, 29, 72, 0.22);
-      border-color: var(--rose);
+      background: #ffe4e6;
+      border-color: #e11d48;
+      box-shadow: 0 3px 0 #e11d48;
     }
     .opt-tag {
-      background: rgba(148, 163, 184, 0.18);
-      color: var(--cyan);
-      font-weight: 800;
+      background: #ff8c00;
+      color: #fff;
+      font-weight: 900;
       width: 26px;
       height: 26px;
       border-radius: 7px;
+      border: 1.5px solid #5c3a21;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -525,33 +658,29 @@
       font-size: 0.85rem;
     }
 
-    /* Skills Bar */
+    /* Skills Bar (MapleStory Hotkeys F1-F3) */
     .skills-bar {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      border-top: 2px dashed #cbb692;
     }
     .skill-btn {
       flex: 1;
-      min-width: 140px;
-      background: rgba(30, 41, 59, 0.9);
-      border: 1px solid #475569;
-      color: var(--text-main);
-      padding: 9px 12px;
-      border-radius: 10px;
+      min-width: 145px;
+      background: linear-gradient(180deg, #eef2ff 0%, #c7d2fe 100%);
+      border: 2px solid #4338ca;
+      box-shadow: 0 3px 0 #312e81;
+      color: #1e1b4b;
+      padding: 7px 10px;
+      border-radius: 9px;
       cursor: pointer;
-      font-size: 0.83rem;
-      font-weight: 600;
+      font-size: 0.82rem;
+      font-weight: 800;
       display: flex;
       flex-direction: column;
       align-items: center;
-      transition: all 0.15s;
-    }
-    .skill-btn:hover:not(:disabled) {
-      border-color: var(--amber);
-      background: #293548;
     }
     .skill-btn:disabled {
       opacity: 0.45;
@@ -559,213 +688,299 @@
     }
     .skill-cost {
       font-size: 0.72rem;
-      color: var(--cyan);
-      margin-top: 2px;
+      color: #0369a1;
     }
     .skill-btn.crit-active {
-      border-color: var(--rose);
-      background: rgba(225, 29, 72, 0.25);
-      box-shadow: 0 0 12px rgba(244, 63, 94, 0.35);
+      background: linear-gradient(180deg, #fee2e2 0%, #fca5a5 100%);
+      border-color: #b91c1c;
+      box-shadow: 0 3px 0 #7f1d1d;
     }
 
-    /* Battle Log */
+    /* Battle Chat Log (MapleStory All-Chat Style) */
     .battle-log {
-      margin-top: 14px;
-      background: #090d16;
-      border: 1px solid #1e293b;
-      border-radius: 10px;
-      padding: 10px 12px;
-      max-height: 110px;
+      margin-top: 12px;
+      background: rgba(28, 25, 23, 0.88);
+      border: 2px solid #57534e;
+      border-radius: 8px;
+      padding: 8px 11px;
+      max-height: 95px;
       overflow-y: auto;
-      font-size: 0.8rem;
-      color: var(--text-muted);
+      font-size: 0.79rem;
+      color: #fef08a;
     }
-    .battle-log div {
-      margin-bottom: 3px;
+    .battle-log div { margin-bottom: 2px; }
+
+    /* Classic MapleStory Bottom Status Bar */
+    .maple-hud-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(180deg, #4b5563 0%, #1f2937 100%);
+      border-top: 3px solid #9ca3af;
+      padding: 8px 16px;
+      z-index: 60;
+      color: #fff;
+      box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.35);
     }
+    .hud-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .hud-lv-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #111827;
+      border: 2px solid #fbbf24;
+      padding: 4px 12px;
+      border-radius: 8px;
+    }
+    .hud-lv-num {
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: #fbbf24;
+    }
+    .hud-bars {
+      display: flex;
+      flex: 1;
+      min-width: 260px;
+      gap: 10px;
+      align-items: center;
+    }
+    .hud-bar-group {
+      flex: 1;
+    }
+    .hud-bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+    .hud-track {
+      height: 12px;
+      background: #111827;
+      border: 1.5px solid #6b7280;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .hud-fill-hp { height: 100%; background: linear-gradient(90deg, #dc2626, #f87171); transition: width 0.3s; }
+    .hud-fill-mp { height: 100%; background: linear-gradient(90deg, #2563eb, #60a5fa); transition: width 0.3s; }
+    .hud-fill-exp { height: 100%; background: linear-gradient(90deg, #d97706, #facc15); transition: width 0.3s; }
 
     /* Modal */
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.82);
+      background: rgba(0, 0, 0, 0.65);
       z-index: 100;
       align-items: center;
       justify-content: center;
       padding: 16px;
     }
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
     .modal-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
+      background: var(--ui-cream);
+      border: 3.5px solid var(--ui-border);
       border-radius: 16px;
       max-width: 760px;
       width: 100%;
-      max-height: 86vh;
+      max-height: 85vh;
       overflow-y: auto;
       padding: 20px;
+      color: var(--text-dark);
     }
     .modal-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-    }
-    .close-btn {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      padding: 4px 10px;
-      border-radius: 6px;
-      cursor: pointer;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #cbb692;
     }
     table.ref-table {
       width: 100%;
       border-collapse: collapse;
-      margin-bottom: 16px;
-      font-size: 0.88rem;
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+      background: #fff;
     }
     table.ref-table th, table.ref-table td {
-      border: 1px solid var(--border);
-      padding: 8px 10px;
+      border: 1.5px solid #b08968;
+      padding: 7px 9px;
       text-align: center;
     }
     table.ref-table th {
-      background: var(--bg-panel);
-      color: var(--cyan);
+      background: #fde68a;
+      color: #5c3a21;
     }
   </style>
 </head>
 <body>
+  <div class="cloud c1"></div>
+  <div class="cloud c2"></div>
+  <div class="maple-leaf-fall" style="left: 12%; animation-duration: 11s; animation-delay: 0s;">🍁</div>
+  <div class="maple-leaf-fall" style="left: 48%; animation-duration: 14s; animation-delay: 4s;">🍂</div>
+  <div class="maple-leaf-fall" style="left: 82%; animation-duration: 12s; animation-delay: 2s;">🍁</div>
+
 
   <header>
     <div class="header-inner">
       <div class="brand">
-        <div class="brand-icon">⚡</div>
+        <div class="maple-leaf-badge">🍁</div>
         <div>
-          <h1>s域勇者：拉普拉斯轉換大冒險</h1>
-          <p>工程數學(一) 第3章 實戰訓練 RPG（Part I – III 完整收錄）</p>
+          <h1>楓之谷：s域冒險島（拉普拉斯轉換闖關 RPG）</h1>
+          <p>工程數學(一) 第3章 · 打倒魔物手動點擊下一關前進！</p>
         </div>
       </div>
       <div class="header-actions">
-        <button class="btn-tool highlight" onclick="toggleAppendix(true)">📜 附錄 A 隨身轉換表</button>
-        <button class="btn-tool" id="soundBtn" onclick="toggleSound()">🔊 音效：開</button>
-        <button class="btn-tool" onclick="resetGameConfirm()">🔄 重置進度</button>
+        <button class="btn-maple orange" onclick="toggleAppendix(true)">📜 附錄 A 隨身轉換表</button>
+        <button class="btn-maple" id="soundBtn" onclick="toggleSound()">🔊 音效：開</button>
+        <button class="btn-maple" onclick="resetGameConfirm()">🔄 重置冒險</button>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <!-- Left Sidebar: Hero & Map -->
+    <!-- Left Sidebar: World Map & Stage Progress -->
     <aside>
-      <div class="card" style="margin-bottom: 16px;">
-        <div class="card-title">
-          <span>🧙‍♂️ 工程師狀態</span>
-          <span id="heroLvBadge" style="color: var(--amber);">Lv.1</span>
+      <div class="maple-window" style="margin-bottom: 14px;">
+        <div class="window-bar">
+          <span>🧭 冒險者檔案</span>
+          <span id="sidebarAtkBadge">ATK 25</span>
         </div>
-        <div class="hero-profile">
-          <div class="hero-avatar">🧑‍🔬</div>
-          <div>
-            <div style="font-weight: 800; font-size: 1.02rem;">時域見習生</div>
-            <div class="hero-rank" id="heroRank">稱號：微分方程學徒</div>
-          </div>
+        <div style="font-size: 0.86rem; font-weight: 800; color: #5c3a21;">
+          職業：<span id="heroRank" style="color: #d97706;">初心時域見習生</span>
         </div>
-
-        <div class="stat-row">
-          <div class="stat-label"><span>❤️ 專注力 (HP)</span><strong id="hpText">100 / 100</strong></div>
-          <div class="bar-track"><div class="bar-fill bar-hp" id="hpBar" style="width: 100%;"></div></div>
-        </div>
-        <div class="stat-row">
-          <div class="stat-label"><span>💧 算力值 (MP)</span><strong id="mpText">60 / 60</strong></div>
-          <div class="bar-track"><div class="bar-fill bar-mp" id="mpBar" style="width: 100%;"></div></div>
-        </div>
-        <div class="stat-row">
-          <div class="stat-label"><span>⭐ 經驗值 (EXP)</span><strong id="expText">0 / 100</strong></div>
-          <div class="bar-track"><div class="bar-fill bar-exp" id="expBar" style="width: 0%;"></div></div>
-        </div>
-
-        <div class="hero-metrics">
-          <div class="metric-box"><span>基礎攻擊</span><strong id="atkText">25</strong></div>
-          <div class="metric-box"><span>連擊 Combo</span><strong id="comboText">0</strong></div>
-          <div class="metric-box"><span>擊倒魔物</span><strong id="killsText">0</strong></div>
+        <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">
+          連擊 Combo：<strong id="comboText" style="color: #dc2626;">0</strong> ｜ 累計通關：<strong id="killsText" style="color: #16a34a;">0</strong> 關
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-title"><span>🗺️ 討伐章節地圖</span></div>
+      <div class="maple-window">
+        <div class="window-bar"><span>🗺️ 維多利亞島 · 章節地圖</span></div>
         <div class="region-list" id="regionList"></div>
       </div>
     </aside>
 
-    <!-- Right Main: Battle Arena -->
-    <section class="card">
-      <!-- Monster Stage -->
-      <div class="monster-stage">
-        <div class="monster-info">
-          <span class="monster-badge" id="monsterStageTag">Part I · 時域森林</span>
-          <div class="monster-name" id="monsterName">積分史萊姆</div>
-          <div class="monster-desc" id="monsterDesc">只會用定義做瑕積分的初階魔物，弱點是基本轉換表！</div>
-          <div class="stat-row" style="margin-bottom: 0; max-width: 340px;">
-            <div class="stat-label"><span>魔物血量</span><strong id="monsterHpText">60 / 60</strong></div>
-            <div class="bar-track"><div class="bar-fill bar-boss" id="monsterHpBar" style="width: 100%;"></div></div>
+    <!-- Right Main: Stage Battle Arena -->
+    <section class="maple-window">
+      <!-- MapleStory Grass Field Stage -->
+      <div class="maple-field" id="mapleField">
+        <div class="field-sign">
+          <div class="monster-name-tag" id="monsterStageTag">弓箭手村 · 第 1-1 關</div>
+          <div style="font-size: 1.18rem; font-weight: 900; color: #2c1a0e;" id="monsterName">綠水靈（積分史萊姆）</div>
+          <div class="monster-desc" id="monsterDesc">弓箭手村郊外的初階魔物，考驗基本轉換表與正負號！</div>
+          <div class="hp-track">
+            <div class="hp-fill" id="monsterHpBar" style="width: 100%;"></div>
+          </div>
+          <div class="hp-text" id="monsterHpText">HP 50 / 50</div>
+        </div>
+
+        <div class="field-actors">
+          <div class="actor-box">
+            <div class="actor-sprite idle-anim">🧑‍🎓</div>
+            <div class="actor-label" id="heroFieldTag">Lv.1 勇者</div>
+          </div>
+          <div style="font-weight: 900; color: #d97706; font-size: 1.1rem; padding-bottom: 18px;">VS</div>
+          <div class="actor-box">
+            <div class="actor-sprite idle-anim" id="monsterSprite">🟢</div>
+            <div class="actor-label" id="monsterFieldTag">Lv.1 魔物</div>
           </div>
         </div>
-        <div class="monster-sprite" id="monsterSprite">🟢</div>
+      </div>
+
+      <!-- STAGE CLEAR OVERLAY (Appears when monster is defeated, waits for player click) -->
+      <div id="stageClearOverlay">
+        <div class="clear-banner-title">🎉 STAGE CLEAR！關卡突破成功！</div>
+        <div id="clearSummaryText" style="font-size: 0.94rem; font-weight: 700; color: #5c3a21;"></div>
+        <div class="clear-rewards" id="clearRewardsBadge"></div>
+        <div>
+          <button class="btn-next-stage" id="btnNextStage" onclick="advanceToNextStage()">前往下一關 ➔</button>
+        </div>
       </div>
 
       <!-- TOP FEEDBACK & HINT PANEL (Placed directly ABOVE Question) -->
       <div id="topBannerPanel"></div>
 
       <!-- Question Box -->
-      <div class="question-box">
-        <div class="q-meta">
-          <span id="qSourceTag">題源：講義 §2.1 基本轉換表</span>
-          <span id="qRewardTag">獎勵：+35 EXP / +10 MP</span>
+      <div id="quizContainer">
+        <div class="question-box">
+          <div class="q-meta">
+            <span id="qSourceTag">題源：講義 §1.2 例1.2</span>
+            <span id="qRewardTag">攻擊成功可累積經驗與傷害！</span>
+          </div>
+          <div class="q-text" id="qText">載入題目中...</div>
         </div>
-        <div class="q-text" id="qText">載入題目中...</div>
+
+        <!-- Options (A/B/C/D Shuffled Every Question & Non-repeating Answer Slot) -->
+        <div class="options-grid" id="optionsGrid"></div>
+
+        <!-- MapleStory Hotkey Skills -->
+        <div class="skills-bar">
+          <button class="skill-btn" id="skillHintBtn" onclick="useSkillHint()">
+            <span>🔍 [F1] 查表提示（上方顯示）</span>
+            <span class="skill-cost">消耗 10 MP</span>
+          </button>
+          <button class="skill-btn" id="skillElimBtn" onclick="useSkillEliminate()">
+            <span>⚖️ [F2] 初值定理驗算（刪兩錯）</span>
+            <span class="skill-cost">消耗 15 MP</span>
+          </button>
+          <button class="skill-btn" id="skillCritBtn" onclick="useSkillCrit()">
+            <span>🍁 [F3] 楓葉暴擊斬（200%傷害）</span>
+            <span class="skill-cost">消耗 20 MP</span>
+          </button>
+        </div>
       </div>
 
-      <!-- Options -->
-      <div class="options-grid" id="optionsGrid"></div>
-
-      <!-- Tactical Skills -->
-      <div class="skills-bar">
-        <button class="skill-btn" id="skillHintBtn" onclick="useSkillHint()">
-          <span>🔍 查表提示（上方顯示）</span>
-          <span class="skill-cost">消耗 10 MP</span>
-        </button>
-        <button class="skill-btn" id="skillElimBtn" onclick="useSkillEliminate()">
-          <span>⚖️ 初值定理驗算（刪兩錯）</span>
-          <span class="skill-cost">消耗 15 MP</span>
-        </button>
-        <button class="skill-btn" id="skillCritBtn" onclick="useSkillCrit()">
-          <span>⚔️ s域暴擊斬（200%傷害）</span>
-          <span class="skill-cost">消耗 20 MP</span>
-        </button>
-      </div>
-
-      <!-- Battle Log -->
+      <!-- MapleStory System Chat Log -->
       <div class="battle-log" id="battleLog"></div>
     </section>
   </main>
+
+  <!-- Classic MapleStory Bottom HUD Status Bar -->
+  <footer class="maple-hud-footer">
+    <div class="hud-inner">
+      <div class="hud-lv-box">
+        <span style="font-size: 0.78rem; color: #d1d5db; font-weight: 700;">LEVEL</span>
+        <span class="hud-lv-num" id="hudLvNum">1</span>
+      </div>
+      <div class="hud-bars">
+        <div class="hud-bar-group">
+          <div class="hud-bar-label"><span style="color:#fca5a5;">HP</span><span id="hpText">100 / 100</span></div>
+          <div class="hud-track"><div class="hud-fill-hp" id="hpBar" style="width: 100%;"></div></div>
+        </div>
+        <div class="hud-bar-group">
+          <div class="hud-bar-label"><span style="color:#93c5fd;">MP</span><span id="mpText">60 / 60</span></div>
+          <div class="hud-track"><div class="hud-fill-mp" id="mpBar" style="width: 100%;"></div></div>
+        </div>
+        <div class="hud-bar-group">
+          <div class="hud-bar-label"><span style="color:#fde047;">EXP</span><span id="expText">0 / 100 (0%)</span></div>
+          <div class="hud-track"><div class="hud-fill-exp" id="expBar" style="width: 0%;"></div></div>
+        </div>
+      </div>
+    </div>
+  </footer>
 
   <!-- Appendix A Reference Modal -->
   <div class="modal-backdrop" id="appendixModal" onclick="if(event.target===this) toggleAppendix(false)">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 style="color: var(--amber);">📜 附錄 A：拉普拉斯轉換隨身表 & 考場避坑指南</h3>
-        <button class="close-btn" onclick="toggleAppendix(false)">✕ 關閉</button>
+        <h3 style="color: #b45309;">📜 附錄 A：拉普拉斯轉換隨身表 & 考場避坑指南</h3>
+        <button class="btn-maple" onclick="toggleAppendix(false)">✕ 關閉</button>
       </div>
 
-      <h4 style="color: var(--cyan); margin-bottom: 6px;">1. 基本函數轉換表</h4>
+      <h4 style="color: #5c3a21; margin-bottom: 6px;">1. 基本函數轉換表</h4>
       <table class="ref-table" id="basicTable"></table>
 
-      <h4 style="color: var(--cyan); margin-bottom: 6px;">2. 核心運算性質</h4>
+      <h4 style="color: #5c3a21; margin-bottom: 6px;">2. 核心運算性質</h4>
       <table class="ref-table" id="propTable"></table>
 
       <div class="exp-detail">
@@ -779,7 +994,7 @@
   </div>
 
   <script>
-    /* ========= 1. Audio Synthesizer (Zero External Files) ========= */
+    /* ========= 1. Audio Synthesizer (Retro Maple Chiptune SFX) ========= */
     let soundEnabled = true;
     let audioCtx = null;
 
@@ -802,18 +1017,22 @@
 
     function playSfx(kind) {
       if (kind === "hit") {
-        playTone(520, "triangle", 0.12);
-        setTimeout(() => playTone(780, "sine", 0.18), 70);
+        playTone(587, "triangle", 0.11);
+        setTimeout(() => playTone(880, "sine", 0.16), 65);
       } else if (kind === "crit") {
         playTone(440, "sawtooth", 0.1);
-        setTimeout(() => playTone(660, "sawtooth", 0.12), 60);
-        setTimeout(() => playTone(990, "triangle", 0.25), 120);
+        setTimeout(() => playTone(659, "sawtooth", 0.12), 60);
+        setTimeout(() => playTone(1046, "triangle", 0.24), 120);
       } else if (kind === "hurt") {
-        playTone(190, "sawtooth", 0.22, 0.15);
-        setTimeout(() => playTone(140, "sawtooth", 0.28, 0.15), 100);
+        playTone(185, "sawtooth", 0.22, 0.15);
+        setTimeout(() => playTone(138, "sawtooth", 0.28, 0.15), 100);
+      } else if (kind === "clear") {
+        [523, 659, 784, 1046, 1318].forEach((f, i) => {
+          setTimeout(() => playTone(f, "triangle", 0.22, 0.14), i * 85);
+        });
       } else if (kind === "levelup") {
-        [523, 659, 784, 1046].forEach((f, i) => {
-          setTimeout(() => playTone(f, "triangle", 0.22, 0.14), i * 90);
+        [523, 659, 784, 1046, 784, 1046].forEach((f, i) => {
+          setTimeout(() => playTone(f, "square", 0.18, 0.1), i * 95);
         });
       }
     }
@@ -823,36 +1042,36 @@
       document.getElementById("soundBtn").textContent = soundEnabled ? "🔊 音效：開" : "🔇 音效：關";
     }
 
-    /* ========= 2. Curriculum Data (Aligned with Chapter 3 PDF) ========= */
+    /* ========= 2. MapleStory Worlds & Chapter 3 Question Bank ========= */
     const REGIONS = [
       {
         id: 0,
-        name: "Part I · 時域森林",
+        name: "弓箭手村 · Part I 時域森林",
         sub: "§0–§3 定義、基本表、第一平移與配方",
         monsters: [
-          { name: "積分史萊姆", sprite: "🟢", maxHp: 60, desc: "考驗基本轉換表與正負號直覺的森林魔物。" },
-          { name: "指數哥布林", sprite: "👺", maxHp: 85, desc: "擅長製造 e^(-at) 正負號混淆陷阱。" },
-          { name: "配方石像鬼 [BOSS]", sprite: "🗿", maxHp: 120, desc: "守護森林出口的石像，必須完成二次式配方才能擊碎！" }
+          { name: "綠水靈（積分史萊姆）", sprite: "🟢", lv: 1, maxHp: 50, expBonus: 45, desc: "弓箭手村郊外的初階魔物，考驗基本轉換表與正負號！" },
+          { name: "藍菇菇（指數哥布林）", sprite: "🍄", lv: 2, maxHp: 75, expBonus: 60, desc: "擅長製造 e^(-at) 正負號混淆陷阱的頑皮菇菇。" },
+          { name: "菇菇寶貝 [BOSS]", sprite: "👑", lv: 3, maxHp: 105, expBonus: 90, desc: "Part I 守關王！必須完成二次式配方與極點判斷才能擊倒！" }
         ]
       },
       {
         id: 1,
-        name: "Part II · 代數峽谷",
+        name: "勇士之村 · Part II 代數峽谷",
         sub: "§4–§5 微分定理、部分分式、初值/終值定理",
         monsters: [
-          { name: "微分雙頭龍", sprite: "🐉", maxHp: 100, desc: "噴吐 y'' 與初始條件火焰，用微分定理一口氣吞下它！" },
-          { name: "重根幽靈", sprite: "👻", maxHp: 125, desc: "分母出現重極點與共振 t·sin(ωt) 的難纏幽靈。" },
-          { name: "共振暴君 [BOSS]", sprite: "👹", maxHp: 160, desc: "極點落在虛軸 ±iω 引起結構共振，唯有部分分式與終值定理能制伏！" }
+          { name: "木妖（微分雙頭龍）", sprite: "🪵", lv: 4, maxHp: 95, expBonus: 75, desc: "帶著二階微分與初始條件的岩石峽谷守衛。" },
+          { name: "幽靈（重根幽靈）", sprite: "👻", lv: 5, maxHp: 120, expBonus: 95, desc: "分母出現重極點與假分式長除法的神出鬼沒幽靈。" },
+          { name: "巴洛古 [BOSS]", sprite: "👹", lv: 6, maxHp: 150, expBonus: 130, desc: "Part II 守關大魔王！極點落在虛軸引起共振，唯有部分分式能制伏！" }
         ]
       },
       {
         id: 2,
-        name: "Part III · 脈衝神殿",
+        name: "魔法森林 · Part III 脈衝神殿",
         sub: "§6–§8 單位步階、第二平移、脈衝、摺積與 H(s)",
         monsters: [
-          { name: "延遲開關魔像", sprite: "🤖", maxHp: 130, desc: "在 t = a 瞬間切換外力的機關魔像，小心 g(t+a) 陷阱！" },
-          { name: "Dirac 脈衝騎士", sprite: "⚡", maxHp: 155, desc: "以瞬間敲擊 δ(t-a) 發動突襲的疾風騎士。" },
-          { name: "s域混沌霸主 [FINAL]", sprite: "👑", maxHp: 210, desc: "掌控轉移函數 H(s)、極點穩定性與摺積的最終魔王！" }
+          { name: "發條熊（延遲開關魔像）", sprite: "🧸", lv: 7, maxHp: 125, expBonus: 110, desc: "在 t = a 瞬間切換開關的機關魔像，小心 g(t+a) 陷阱！" },
+          { name: "小精靈（Dirac脈衝騎士）", sprite: "🧚", lv: 8, maxHp: 150, expBonus: 135, desc: "以瞬間敲擊 δ(t-a) 發動突襲的神殿守護者。" },
+          { name: "炎魔 [FINAL BOSS]", sprite: "🔥", lv: 10, maxHp: 200, expBonus: 200, desc: "最終章大魔王！掌控轉移函數 H(s)、極點穩定性與摺積定理！" }
         ]
       }
     ];
@@ -884,8 +1103,8 @@
           "<span class='math'><span class='laplace-sym'>L</span>{cos(3t)} = <span class='frac'><span class='num'>s</span><span class='den'>s<sup>2</sup> - 9</span></span></span>（分母為減號）"
         ],
         answer: 0,
-        hint: "用初值定理 <span class='math'>lim<sub>s→∞</sub> sF(s) = f(0)</span> 檢查：<span class='math'>cos(0) = 1 ≠ 0</span>，所以分子必須有 <span class='math'>s</span> 才能消掉！",
-        exp: "<span class='math'><span class='laplace-sym'>L</span>{cos(ωt)} = <span class='frac'><span class='num'>s</span><span class='den'>s<sup>2</sup> + ω<sup>2</sup></span></span></span>，而 <span class='math'><span class='laplace-sym'>L</span>{sin(ωt)} = <span class='frac'><span class='num'>ω</span><span class='den'>s<sup>2</sup> + ω<sup>2</sup></span></span></span>。分母為減號的是雙曲函數 <span class='math'>cosh / sinh</span>。"
+        hint: "用初值定理 <span class='math'>lim<sub>s→∞</sub> sF(s) = f(0)</span> 檢查：<span class='math'>cos(0) = 1 ≠ 0</span>，分子必須有 <span class='math'>s</span>！",
+        exp: "<span class='math'><span class='laplace-sym'>L</span>{cos(ωt)} = <span class='frac'><span class='num'>s</span><span class='den'>s<sup>2</sup> + ω<sup>2</sup></span></span></span>，而 <span class='math'><span class='laplace-sym'>L</span>{sin(ωt)} = <span class='frac'><span class='num'>ω</span><span class='den'>s<sup>2</sup> + ω<sup>2</sup></span></span></span>。分母減號是雙曲函數 <span class='math'>cosh / sinh</span>。"
       },
       {
         region: 0,
@@ -898,8 +1117,8 @@
           "<span class='math'><span class='frac'><span class='num'>1</span><span class='den'>2s</span></span> + <span class='frac'><span class='num'>s</span><span class='den'>2(s<sup>2</sup> + 4)</span></span></span>"
         ],
         answer: 0,
-        hint: "先用三角半角公式：<span class='math'>sin<sup>2</sup>t = <span class='frac'><span class='num'>1 - cos(2t)</span><span class='den'>2</span></span></span>，再逐項查表通分。",
-        exp: "因為 <span class='math'><span class='laplace-sym'>L</span>{fg} ≠ F·G</span>，先利用半角公式化為 <span class='math'><span class='frac'><span class='num'>1</span><span class='den'>2</span></span> - <span class='frac'><span class='num'>1</span><span class='den'>2</span></span>cos(2t)</span>，轉換得 <span class='math'><span class='frac'><span class='num'>1</span><span class='den'>2s</span></span> - <span class='frac'><span class='num'>s</span><span class='den'>2(s<sup>2</sup>+4)</span></span> = <span class='frac'><span class='num'>(s<sup>2</sup>+4) - s<sup>2</sup></span><span class='den'>2s(s<sup>2</sup>+4)</span></span> = <span class='frac'><span class='num'>2</span><span class='den'>s(s<sup>2</sup>+4)</span></span></span>。"
+        hint: "先用半角公式：<span class='math'>sin<sup>2</sup>t = <span class='frac'><span class='num'>1 - cos(2t)</span><span class='den'>2</span></span></span>，再逐項查表通分。",
+        exp: "因為 <span class='math'><span class='laplace-sym'>L</span>{fg} ≠ F·G</span>，先化為 <span class='math'><span class='frac'><span class='num'>1</span><span class='den'>2</span></span> - <span class='frac'><span class='num'>1</span><span class='den'>2</span></span>cos(2t)</span>，轉換得 <span class='math'><span class='frac'><span class='num'>1</span><span class='den'>2s</span></span> - <span class='frac'><span class='num'>s</span><span class='den'>2(s<sup>2</sup>+4)</span></span> = <span class='frac'><span class='num'>2</span><span class='den'>s(s<sup>2</sup>+4)</span></span></span>。"
       },
       {
         region: 0,
@@ -913,7 +1132,7 @@
         ],
         answer: 0,
         hint: "乘上 <span class='math'>e<sup>at</sup></span> 等於把式子中「所有的 <span class='math'>s</span>（包含分子）」都換成 <span class='math'>s - a</span>。",
-        exp: "<span class='math'>cos(3t)</span> 對應 <span class='math'><span class='frac'><span class='num'>s</span><span class='den'>s<sup>2</sup> + 9</span></span></span>；乘上 <span class='math'>e<sup>-2t</sup></span>（<span class='math'>a = -2</span>）後，分子與分母的 <span class='math'>s</span> 都要替換成 <span class='math'>s + 2</span>，得 <span class='math'><span class='frac'><span class='num'>s + 2</span><span class='den'>(s + 2)<sup>2</sup> + 9</span></span></span>。"
+        exp: "<span class='math'>cos(3t)</span> 對應 <span class='math'><span class='frac'><span class='num'>s</span><span class='den'>s<sup>2</sup> + 9</span></span></span>；乘上 <span class='math'>e<sup>-2t</sup></span>（<span class='math'>a = -2</span>）後，分子與分母的 <span class='math'>s</span> 都要換成 <span class='math'>s + 2</span>。"
       },
       {
         region: 0,
@@ -927,7 +1146,7 @@
         ],
         answer: 0,
         hint: "分母配方為 <span class='math'>(s + 1)<sup>2</sup> + 4</span>（<span class='math'>ω = 2</span>），分子拆成 <span class='math'>(s + 1) + 2</span>，常數項要除以 <span class='math'>ω = 2</span>！",
-        exp: "分母 <span class='math'>s<sup>2</sup>+2s+5 = (s+1)<sup>2</sup>+2<sup>2</sup></span>。分子 <span class='math'>s+3 = (s+1) + 1·2</span>，因此拆成 <span class='math'><span class='frac'><span class='num'>s+1</span><span class='den'>(s+1)<sup>2</sup>+4</span></span> + 1·<span class='frac'><span class='num'>2</span><span class='den'>(s+1)<sup>2</sup>+4</span></span></span>，反轉換為 <span class='math'>e<sup>-t</sup>(cos 2t + sin 2t)</span>。"
+        exp: "分母 <span class='math'>(s+1)<sup>2</sup>+2<sup>2</sup></span>，分子 <span class='math'>s+3 = (s+1) + 1·2</span>，反轉換得 <span class='math'>e<sup>-t</sup>(cos 2t + sin 2t)</span>。"
       },
       {
         region: 0,
@@ -941,7 +1160,7 @@
         ],
         answer: 0,
         hint: "口訣：極點的「實部」管衰減或成長，「虛部」管振盪頻率。",
-        exp: "實部 <span class='math'>-1 &lt; 0</span> 位於左半平面，代表有 <span class='math'>e<sup>-t</sup></span> 衰減包絡；虛部 <span class='math'>±3i</span> 代表以角頻率 <span class='math'>ω = 3</span> 振盪，合起來即為衰減振盪（欠阻尼）。"
+        exp: "實部 <span class='math'>-1 &lt; 0</span> 代表 <span class='math'>e<sup>-t</sup></span> 衰減包絡；虛部 <span class='math'>±3i</span> 代表以 <span class='math'>ω = 3</span> 振盪，合起來即為衰減振盪。"
       },
 
       // Region 1: Part II
@@ -957,7 +1176,7 @@
         ],
         answer: 0,
         hint: "口訣：微分一次乘 <span class='math'>s</span> 減初值；二階微分則是 <span class='math'>s</span> 的次方由高到低遞減。",
-        exp: "由分部積分連續推導兩次可得：<span class='math'><span class='laplace-sym'>L</span>{y''(t)} = s<sup>2</sup>Y(s) - s·y(0) - y'(0)</span>，這讓初始條件在第一步就被直接帶入代數方程中。"
+        exp: "由分部積分連續推導兩次可得：<span class='math'><span class='laplace-sym'>L</span>{y''(t)} = s<sup>2</sup>Y(s) - s·y(0) - y'(0)</span>。"
       },
       {
         region: 1,
@@ -971,7 +1190,7 @@
         ],
         answer: 0,
         hint: "先同乘 2 化為 <span class='math'>v<sub>C</sub>' + 2v<sub>C</sub> = 20</span>，兩邊取轉換得 <span class='math'>[sV<sub>C</sub> - 2] + 2V<sub>C</sub> = <span class='frac'><span class='num'>20</span><span class='den'>s</span></span></span>。",
-        exp: "整理方程：<span class='math'>(s + 2)V<sub>C</sub>(s) = <span class='frac'><span class='num'>20</span><span class='den'>s</span></span> + 2 = <span class='frac'><span class='num'>2s + 20</span><span class='den'>s</span></span></span>，因此 <span class='math'>V<sub>C</sub>(s) = <span class='frac'><span class='num'>2s + 20</span><span class='den'>s(s + 2)</span></span></span>。可用初值定理 <span class='math'>lim<sub>s→∞</sub> sV<sub>C</sub> = 2</span> 驗算無誤！"
+        exp: "整理得 <span class='math'>(s + 2)V<sub>C</sub>(s) = <span class='frac'><span class='num'>20</span><span class='den'>s</span></span> + 2 = <span class='frac'><span class='num'>2s + 20</span><span class='den'>s</span></span></span>，故 <span class='math'>V<sub>C</sub>(s) = <span class='frac'><span class='num'>2s + 20</span><span class='den'>s(s + 2)</span></span></span>。"
       },
       {
         region: 1,
@@ -985,7 +1204,7 @@
         ],
         answer: 0,
         hint: "求 <span class='math'>A</span> 時遮住 <span class='math'>(s - 2)</span> 並代入 <span class='math'>s = 2</span>；求 <span class='math'>B</span> 時遮住 <span class='math'>(s + 1)</span> 並代入 <span class='math'>s = -1</span>。",
-        exp: "遮住 <span class='math'>(s - 2)</span> 代 <span class='math'>s = 2</span> 得 <span class='math'>A = <span class='frac'><span class='num'>2 + 4</span><span class='den'>2 + 1</span></span> = 2</span>；遮住 <span class='math'>(s + 1)</span> 代 <span class='math'>s = -1</span> 得 <span class='math'>B = <span class='frac'><span class='num'>-1 + 4</span><span class='den'>-1 - 2</span></span> = -1</span>。驗算：<span class='math'>A + B = 1</span>（分子 s 項係數）完全吻合！"
+        exp: "代 <span class='math'>s = 2</span> 得 <span class='math'>A = <span class='frac'><span class='num'>6</span><span class='den'>3</span></span> = 2</span>；代 <span class='math'>s = -1</span> 得 <span class='math'>B = <span class='frac'><span class='num'>3</span><span class='den'>-3</span></span> = -1</span>。"
       },
       {
         region: 1,
@@ -999,7 +1218,7 @@
         ],
         answer: 0,
         hint: "分子最高次方 ≥ 分母最高次方時稱為「假分式」，不可直接拆部分分式！",
-        exp: "假分式必須先長除：<span class='math'><span class='frac'><span class='num'>s<sup>2</sup>+3s+3</span><span class='den'>s<sup>2</sup>+3s+2</span></span> = 1 + <span class='frac'><span class='num'>1</span><span class='den'>(s+1)(s+2)</span></span></span>。其中的常數 1 反轉換為 Dirac 脈衝函數 <span class='math'>δ(t)</span>，若漏掉長除就會少一項！"
+        exp: "假分式必須先長除：<span class='math'>1 + <span class='frac'><span class='num'>1</span><span class='den'>(s+1)(s+2)</span></span></span>，常數 1 反轉換為 <span class='math'>δ(t)</span>。"
       },
       {
         region: 1,
@@ -1013,7 +1232,7 @@
         ],
         answer: 0,
         hint: "查運算性質：<span class='math'><span class='laplace-sym'>L</span>{t sin(ωt)} = <span class='frac'><span class='num'>2ωs</span><span class='den'>(s<sup>2</sup> + ω<sup>2</sup>)<sup>2</sup></span></span></span>，這裡 <span class='math'>ω = 2</span>。",
-        exp: "外力頻率與自然頻率皆為 2，造成 s 域重極點 <span class='math'>±2i</span>。由 <span class='math'><span class='laplace-sym'>L</span>{t sin(2t)} = <span class='frac'><span class='num'>4s</span><span class='den'>(s<sup>2</sup>+4)<sup>2</sup></span></span></span> 可知，<span class='math'>Y(s) = <span class='frac'><span class='num'>1</span><span class='den'>4</span></span> · <span class='frac'><span class='num'>4s</span><span class='den'>(s<sup>2</sup>+4)<sup>2</sup></span></span></span> 反轉換為 <span class='math'><span class='frac'><span class='num'>1</span><span class='den'>4</span></span>t sin(2t)</span>，振幅隨時間線性發散。"
+        exp: "由 <span class='math'><span class='laplace-sym'>L</span>{t sin(2t)} = <span class='frac'><span class='num'>4s</span><span class='den'>(s<sup>2</sup>+4)<sup>2</sup></span></span></span>，得 <span class='math'>y(t) = <span class='frac'><span class='num'>1</span><span class='den'>4</span></span>t sin(2t)</span>。"
       },
       {
         region: 1,
@@ -1027,7 +1246,7 @@
         ],
         answer: 0,
         hint: "若系統永遠振盪不停（如 <span class='math'>cos 2t</span>）或發散，根本不存在穩態值 <span class='math'>f(∞)</span>！",
-        exp: "終值定理要求 <span class='math'>sF(s)</span> 的極點全在左半平面（實部 &lt; 0）。若 <span class='math'>F(s)</span> 有純虛極點（永久振盪）或右半平面極點（發散），直接套公式會算出假穩態值（如練習題 3B-4）。"
+        exp: "終值定理要求 <span class='math'>sF(s)</span> 的極點全在左半平面（實部 &lt; 0），否則會算出不存在的假穩態值。"
       },
 
       // Region 2: Part III
@@ -1043,7 +1262,7 @@
         ],
         answer: 0,
         hint: "口訣：從起始值出發，每到一個切換點 <span class='math'>t = a</span>，就加上「新值減舊值」乘以 <span class='math'>u(t - a)</span>。",
-        exp: "起始值為 1；在 <span class='math'>t = 1</span> 從 1 跳到 2（變化量 <span class='math'>+1</span>），加 <span class='math'>+1·u(t-1)</span>；在 <span class='math'>t = 3</span> 從 2 掉到 0（變化量 <span class='math'>-2</span>），加 <span class='math'>-2·u(t-3)</span>。"
+        exp: "起始值 1；在 <span class='math'>t = 1</span> 變化 <span class='math'>+1</span>；在 <span class='math'>t = 3</span> 變化 <span class='math'>-2</span>，故為 <span class='math'>1 + u(t-1) - 2u(t-3)</span>。"
       },
       {
         region: 2,
@@ -1056,8 +1275,8 @@
           "<span class='math'><span class='frac'><span class='num'>e<sup>2s</sup></span><span class='den'>s<sup>2</sup></span></span></span>"
         ],
         answer: 0,
-        hint: "公式：<span class='math'><span class='laplace-sym'>L</span>{g(t)u(t - a)} = e<sup>-as</sup><span class='laplace-sym'>L</span>{g(t + a)}</span>。這裡 <span class='math'>g(t) = t</span>，<span class='math'>a = 2</span>，先算 <span class='math'>g(t + 2)</span>！",
-        exp: "因為被截斷的是 <span class='math'>t</span> 而非 <span class='math'>(t-2)</span>，須套用第二形式：<span class='math'>g(t+2) = t + 2</span>，再取轉換得 <span class='math'>e<sup>-2s</sup><span class='laplace-sym'>L</span>{t + 2} = e<sup>-2s</sup>(<span class='frac'><span class='num'>1</span><span class='den'>s<sup>2</sup></span></span> + <span class='frac'><span class='num'>2</span><span class='den'>s</span></span>)</span>。漏掉 <span class='math'>+2</span> 是考場頭號陷阱！"
+        hint: "公式：<span class='math'><span class='laplace-sym'>L</span>{g(t)u(t - a)} = e<sup>-as</sup><span class='laplace-sym'>L</span>{g(t + a)}</span>。這裡 <span class='math'>g(t + 2) = t + 2</span>！",
+        exp: "套用第二形式：<span class='math'>e<sup>-2s</sup><span class='laplace-sym'>L</span>{t + 2} = e<sup>-2s</sup>(<span class='frac'><span class='num'>1</span><span class='den'>s<sup>2</sup></span></span> + <span class='frac'><span class='num'>2</span><span class='den'>s</span></span>)</span>。"
       },
       {
         region: 2,
@@ -1071,7 +1290,7 @@
         ],
         answer: 0,
         hint: "看到 <span class='math'>e<sup>-as</sup></span> 先蓋住它求反轉換 <span class='math'>f(t)</span>，最後把所有的 <span class='math'>t</span> 換成 <span class='math'>(t - a)</span> 並乘上 <span class='math'>u(t - a)</span>。",
-        exp: "拿掉 <span class='math'>e<sup>-3s</sup></span> 後，<span class='math'><span class='frac'><span class='num'>1</span><span class='den'>s<sup>2</sup>+1</span></span></span> 對應 <span class='math'>f(t) = sin(t)</span>；再把整條曲線往右延遲 3 秒並於前 3 秒補零，得 <span class='math'>sin(t - 3)u(t - 3)</span>。"
+        exp: "<span class='math'><span class='frac'><span class='num'>1</span><span class='den'>s<sup>2</sup>+1</span></span></span> 對應 <span class='math'>sin(t)</span>，延遲 3 秒得 <span class='math'>sin(t - 3)u(t - 3)</span>。"
       },
       {
         region: 2,
@@ -1084,8 +1303,8 @@
           "脈衝函數在 <span class='math'>t = a</span> 處的積分面積為無窮大"
         ],
         answer: 0,
-        hint: "脈衝是寬度趨近 0、高度無窮大、但「面積永遠固定為 1」的極限，其轉換分母沒有 s！",
-        exp: "由篩選性質 <span class='math'>∫<sub>0</sub><sup>∞</sup> e<sup>-st</sup>δ(t - a)dt = e<sup>-as</sup></span>，特別地 <span class='math'><span class='laplace-sym'>L</span>{δ(t)} = 1</span>。分母有 <span class='math'>s</span> 的 <span class='math'><span class='frac'><span class='num'>e<sup>-as</sup></span><span class='den'>s</span></span></span> 是單位步階 <span class='math'>u(t - a)</span>。"
+        hint: "脈衝面積固定為 1，其轉換分母沒有 s！",
+        exp: "由篩選性質得 <span class='math'><span class='laplace-sym'>L</span>{δ(t - a)} = e<sup>-as</sup></span>，且 <span class='math'><span class='laplace-sym'>L</span>{δ(t)} = 1</span>。"
       },
       {
         region: 2,
@@ -1098,8 +1317,8 @@
           "<span class='math'>∫<sub>0</sub><sup>t</sup> f(τ) g(τ) dτ</span>"
         ],
         answer: 0,
-        hint: "摺積的四個動作：翻轉、平移、相乘、從 0 到 t 積分（注意積分上限是 t 不是 ∞）。",
-        exp: "s 域相乘對應時域摺積：<span class='math'><span class='laplace-sym'>L</span><sup>-1</sup>{F(s)G(s)} = ∫<sub>0</sub><sup>t</sup> f(τ)g(t - τ)dτ</span>，且滿足交換律 <span class='math'>f * g = g * f</span>。"
+        hint: "摺積的四個動作：翻轉、平移、相乘、從 0 到 t 積分。",
+        exp: "s 域相乘對應時域摺積：<span class='math'><span class='laplace-sym'>L</span><sup>-1</sup>{F(s)G(s)} = ∫<sub>0</sub><sup>t</sup> f(τ)g(t - τ)dτ</span>。"
       },
       {
         region: 2,
@@ -1112,8 +1331,8 @@
           "<span class='math'>ω<sub>n</sub> = 3 , ζ = 1 , H(0) = 0</span>"
         ],
         answer: 0,
-        hint: "對照標準二階分母 <span class='math'>s<sup>2</sup> + 2ζω<sub>n</sub>s + ω<sub>n</sub><sup>2</sup></span>，並代 <span class='math'>s = 0</span> 求直流增益 <span class='math'>H(0)</span>！",
-        exp: "比較分母係數：<span class='math'>ω<sub>n</sub><sup>2</sup> = 10 ⇒ ω<sub>n</sub> = √10</span>；<span class='math'>2ζω<sub>n</sub> = 2 ⇒ ζ = <span class='frac'><span class='num'>1</span><span class='den'>√10</span></span> ≈ 0.316</span>；直流增益 <span class='math'>H(0) = <span class='frac'><span class='num'>10</span><span class='den'>10</span></span> = 1</span>。"
+        hint: "對照標準二階分母 <span class='math'>s<sup>2</sup> + 2ζω<sub>n</sub>s + ω<sub>n</sub><sup>2</sup></span>，並代 <span class='math'>s = 0</span> 求 <span class='math'>H(0)</span>！",
+        exp: "<span class='math'>ω<sub>n</sub><sup>2</sup> = 10 ⇒ ω<sub>n</sub> = √10</span>；<span class='math'>2ζω<sub>n</sub> = 2 ⇒ ζ = <span class='frac'><span class='num'>1</span><span class='den'>√10</span></span></span>；<span class='math'>H(0) = 1</span>。"
       }
     ];
 
@@ -1130,48 +1349,61 @@
       kills: 0,
       regionId: 0,
       monsterIdx: 0,
-      monsterHp: 60,
+      monsterHp: 50,
+      stageCleared: false,
       critMode: false,
       answered: false,
       eliminatedIndices: [],
-      usedQuestionIndices: []
+      usedQuestionIndices: [],
+      lastCorrectSlot: -1
     };
 
     let state = loadState();
     let currentQ = null;
+    let currentShuffledOptions = []; // [{ html, isCorrect }]
 
     function loadState() {
       try {
-        const raw = localStorage.getItem("laplace_rpg_v3_inline");
-        if (raw) return { ...DEFAULT_STATE, ...JSON.parse(raw), answered: false, eliminatedIndices: [], critMode: false };
+        const raw = localStorage.getItem("maple_laplace_3b461057_v3");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            ...DEFAULT_STATE,
+            ...parsed,
+            answered: false,
+            eliminatedIndices: [],
+            critMode: false,
+            stageCleared: false
+          };
+        }
       } catch (e) {}
       return { ...DEFAULT_STATE };
     }
 
     function saveState() {
       try {
-        localStorage.setItem("laplace_rpg_v3_inline", JSON.stringify(state));
+        localStorage.setItem("maple_laplace_3b461057_v3", JSON.stringify(state));
       } catch (e) {}
     }
 
     function resetGameConfirm() {
-      if (confirm("確定要重置等級、血量與所有討伐進度嗎？")) {
-        localStorage.removeItem("laplace_rpg_v3_inline");
+      if (confirm("確定要重置楓之谷等級、經驗值與所有關卡進度嗎？")) {
+        localStorage.removeItem("maple_laplace_3b461057_v3");
         state = { ...DEFAULT_STATE };
         document.getElementById("battleLog").innerHTML = "";
-        addLog("🔄 遊戲進度已重置，重新踏入時域森林！");
+        addLog("🍁 冒險重新開始！歡迎來到弓箭手村 · 第 1-1 關！");
         loadNextQuestion();
         updateUI();
       }
     }
 
-    /* ========= 4. Core RPG Helpers ========= */
+    /* ========= 4. Core RPG & Stage Helpers ========= */
     function getRankTitle(lv) {
-      if (lv >= 8) return "稱號：控制工程大宗師";
-      if (lv >= 6) return "稱號：s域極點操控者";
-      if (lv >= 4) return "稱號：部分分式獵人";
-      if (lv >= 2) return "稱號：拉氏查表見習生";
-      return "稱號：微分方程學徒";
+      if (lv >= 8) return "四轉：s域大魔導士";
+      if (lv >= 6) return "三轉：極點祭司";
+      if (lv >= 4) return "二轉：部分分式獵人";
+      if (lv >= 2) return "一轉：拉氏查表見習生";
+      return "初心時域見習生";
     }
 
     function getCurrentMonster() {
@@ -1201,17 +1433,51 @@
       return chosen.q;
     }
 
+    /* Randomize A/B/C/D options and guarantee correct slot differs from previous question */
+    function buildRandomizedOptions(q) {
+      const items = q.options.map((html, idx) => ({
+        html,
+        isCorrect: idx === q.answer
+      }));
+
+      let attempts = 0;
+      do {
+        for (let i = items.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [items[i], items[j]] = [items[j], items[i]];
+        }
+        attempts++;
+      } while (
+        items.findIndex(x => x.isCorrect) === state.lastCorrectSlot &&
+        attempts < 20
+      );
+
+      state.lastCorrectSlot = items.findIndex(x => x.isCorrect);
+      return items;
+    }
+
     function selectRegion(id) {
-      if (state.regionId === id) return;
+      if (state.regionId === id && !state.stageCleared) return;
       state.regionId = id;
       state.monsterIdx = 0;
       state.monsterHp = REGIONS[id].monsters[0].maxHp;
-      addLog(`🗺️ 傳送至 <strong>${REGIONS[id].name}</strong>，遭遇「${REGIONS[id].monsters[0].name}」！`);
+      state.stageCleared = false;
+      addLog(`🗺️ 傳送至 <strong>${REGIONS[id].name}</strong>（第 ${id + 1}-1 關）！`);
       loadNextQuestion();
       updateUI();
     }
 
-    /* ========= 5. Top Banner UI (Hint & Detailed Explanation) ========= */
+    function showFloatingDamage(dmg, isCrit) {
+      const field = document.getElementById("mapleField");
+      const el = document.createElement("div");
+      el.className = "dmg-float";
+      el.textContent = isCrit ? `CRIT! -${dmg}` : `-${dmg}`;
+      if (isCrit) el.style.color = "#dc2626";
+      field.appendChild(el);
+      setTimeout(() => el.remove(), 920);
+    }
+
+    /* ========= 5. Top Banner UI & Stage Clear Flow ========= */
     function hideTopBanner() {
       const panel = document.getElementById("topBannerPanel");
       panel.style.display = "none";
@@ -1225,36 +1491,36 @@
       panel.style.display = "block";
       panel.innerHTML = `
         <div class="banner-header">
-          <span>🔍 查表提示（對照下方題目）</span>
-          <span style="font-size:0.78rem; color:#fde68a;">已消耗 10 MP</span>
+          <span>🔍 [F1] 查表提示（對照下方題目）</span>
+          <span style="font-size:0.78rem; color:#b45309;">已消耗 10 MP</span>
         </div>
-        <div style="font-size:0.93rem;">${hintHtml}</div>
+        <div style="font-size:0.92rem;">${hintHtml}</div>
       `;
     }
 
-    function showTopWrongExplanation(userIdx, dmgTaken) {
+    function showTopWrongExplanation(userIdx, correctIdx, dmgTaken) {
       const panel = document.getElementById("topBannerPanel");
       panel.className = "banner-wrong";
       panel.style.display = "block";
       const letters = ["A", "B", "C", "D"];
       panel.innerHTML = `
         <div class="banner-header">
-          <span>💥 推導失誤！受到魔物反擊 -${dmgTaken} HP（連擊歸零）</span>
+          <span>💥 推導失誤！被魔物撞擊扣血 -${dmgTaken} HP（連擊歸零）</span>
         </div>
         <div class="compare-grid">
           <div class="compare-box compare-user">
-            <div style="font-size:0.76rem; color:#fda4af; font-weight:700;">❌ 你的選擇 (${letters[userIdx]})</div>
-            <div style="margin-top:3px;">${currentQ.options[userIdx]}</div>
+            <div style="font-size:0.76rem; color:#be123c; font-weight:800;">❌ 你的選擇 (${letters[userIdx]})</div>
+            <div style="margin-top:3px;">${currentShuffledOptions[userIdx].html}</div>
           </div>
           <div class="compare-box compare-ans">
-            <div style="font-size:0.76rem; color:#6ee7b7; font-weight:700;">✔️ 正確答案 (${letters[currentQ.answer]})</div>
-            <div style="margin-top:3px;">${currentQ.options[currentQ.answer]}</div>
+            <div style="font-size:0.76rem; color:#047857; font-weight:800;">✔️ 正確答案 (${letters[correctIdx]})</div>
+            <div style="margin-top:3px;">${currentShuffledOptions[correctIdx].html}</div>
           </div>
         </div>
         <div class="exp-detail">
           <strong>📖 講義詳解與避坑重點：</strong><br>${currentQ.exp}
         </div>
-        <button class="btn-next-q" onclick="loadNextQuestion()">看懂了，繼續下一題 ➔</button>
+        <button class="btn-next-q" onclick="loadNextQuestion()">看懂了，繼續攻擊下一題 ➔</button>
       `;
     }
 
@@ -1264,19 +1530,80 @@
       panel.style.display = "block";
       panel.innerHTML = `
         <div class="banner-header">
-          <span>${isCrit ? "⚔️ s域暴擊命中！" : "✅ 轉換成功！"} 對魔物造成 <strong>${dmg}</strong> 點傷害（+${expGain} EXP，回復 +8 MP）</span>
+          <span>${isCrit ? "🍁 楓葉暴擊斬命中！" : "⚔️ 攻擊命中！"} 造成 <strong>${dmg}</strong> 點傷害（+${expGain} EXP，回復 +8 MP）</span>
         </div>
-        <div style="font-size:0.86rem; opacity:0.92;">準備切換下一道題目...</div>
+        <div style="font-size:0.85rem;">魔物尚未倒下，正在準備下一波攻勢...</div>
       `;
+    }
+
+    function showStageClearScreen(defeatedMonster, bonusExp) {
+      state.stageCleared = true;
+      hideTopBanner();
+      document.getElementById("quizContainer").style.display = "none";
+
+      const overlay = document.getElementById("stageClearOverlay");
+      overlay.style.display = "block";
+
+      const reg = REGIONS[state.regionId];
+      const isLastInRegion = state.monsterIdx + 1 >= reg.monsters.length;
+      const isFinalGame = isLastInRegion && state.regionId + 1 >= REGIONS.length;
+
+      let nextLabel = "前往下一關 ➔";
+      if (isFinalGame) {
+        nextLabel = "🏆 繼續挑戰巔峰試煉 ➔";
+      } else if (isLastInRegion) {
+        nextLabel = `🗺️ 進入下一地圖：${REGIONS[state.regionId + 1].name} ➔`;
+      } else {
+        nextLabel = `⚔️ 前往第 ${state.regionId + 1}-${state.monsterIdx + 2} 關（${reg.monsters[state.monsterIdx + 1].name}）➔`;
+      }
+
+      document.getElementById("clearSummaryText").innerHTML =
+        `成功打倒 <strong>${defeatedMonster.name}</strong>！經驗值持續累積中！`;
+      document.getElementById("clearRewardsBadge").innerHTML =
+        `<span>⭐ 通關獎勵 +${bonusExp} EXP</span><span>💧 回復 +15 MP</span>`;
+      document.getElementById("btnNextStage").textContent = nextLabel;
+      updateUI();
+    }
+
+    function advanceToNextStage() {
+      if (!state.stageCleared) return;
+      state.stageCleared = false;
+      document.getElementById("stageClearOverlay").style.display = "none";
+      document.getElementById("quizContainer").style.display = "block";
+
+      const reg = REGIONS[state.regionId];
+      if (state.monsterIdx + 1 < reg.monsters.length) {
+        state.monsterIdx += 1;
+      } else {
+        state.monsterIdx = 0;
+        if (state.regionId + 1 < REGIONS.length) {
+          state.regionId += 1;
+          addLog(`🎉 解鎖新地圖！歡迎來到 <strong>${REGIONS[state.regionId].name}</strong>！`);
+        } else {
+          addLog("👑 已制霸全島，開啟無限修煉模式！");
+        }
+      }
+
+      const nextMonster = getCurrentMonster();
+      state.monsterHp = nextMonster.maxHp;
+      addLog(`🚩 進入第 ${state.regionId + 1}-${state.monsterIdx + 1} 關，遭遇 <strong>${nextMonster.name}</strong>！`);
+      saveState();
+      loadNextQuestion();
     }
 
     /* ========= 6. Question Rendering & Answer Checking ========= */
     function loadNextQuestion() {
+      if (state.stageCleared) return;
       hideTopBanner();
+      document.getElementById("stageClearOverlay").style.display = "none";
+      document.getElementById("quizContainer").style.display = "block";
+
       state.answered = false;
       state.eliminatedIndices = [];
       state.critMode = false;
+
       currentQ = pickQuestionForRegion(state.regionId);
+      currentShuffledOptions = buildRandomizedOptions(currentQ);
 
       document.getElementById("qSourceTag").textContent = `題源：${currentQ.source}`;
       document.getElementById("qText").innerHTML = currentQ.text;
@@ -1290,7 +1617,7 @@
       grid.innerHTML = "";
       const letters = ["A", "B", "C", "D"];
 
-      currentQ.options.forEach((optHtml, idx) => {
+      currentShuffledOptions.forEach((optObj, idx) => {
         const btn = document.createElement("button");
         btn.className = "opt-btn";
         if (state.eliminatedIndices.includes(idx)) {
@@ -1299,28 +1626,28 @@
         }
         if (state.answered) {
           btn.disabled = true;
-          if (idx === currentQ.answer) btn.classList.add("opt-correct");
+          if (optObj.isCorrect) btn.classList.add("opt-correct");
         }
-        btn.innerHTML = `<span class="opt-tag">${letters[idx]}</span><span>${optHtml}</span>`;
+        btn.innerHTML = `<span class="opt-tag">${letters[idx]}</span><span>${optObj.html}</span>`;
         btn.onclick = () => handleAnswer(idx, btn);
         grid.appendChild(btn);
       });
     }
 
     function handleAnswer(selectedIdx, btnEl) {
-      if (state.answered) return;
+      if (state.answered || state.stageCleared) return;
       state.answered = true;
 
+      const correctIdx = currentShuffledOptions.findIndex(o => o.isCorrect);
       const allBtns = document.querySelectorAll(".opt-btn");
       allBtns.forEach((b, i) => {
         b.disabled = true;
-        if (i === currentQ.answer) b.classList.add("opt-correct");
+        if (i === correctIdx) b.classList.add("opt-correct");
       });
 
       const monster = getCurrentMonster();
 
-      if (selectedIdx === currentQ.answer) {
-        // Correct Answer
+      if (selectedIdx === correctIdx) {
         state.combo += 1;
         const comboBonus = Math.min(state.combo * 3, 24);
         const mult = state.critMode ? 2 : 1;
@@ -1333,58 +1660,45 @@
 
         playSfx(state.critMode ? "crit" : "hit");
         triggerMonsterHit();
-        showTopCorrectBanner(dmg, expGain, state.critMode);
-        addLog(`⚔️ 答對！對「${monster.name}」造成 <strong>${dmg}</strong> 傷害（Combo x${state.combo}）。`);
+        showFloatingDamage(dmg, state.critMode);
+        addLog(`⚔️ 答對！對「${monster.name}」造成 <strong>${dmg}</strong> 傷害（累積 +${expGain} EXP）。`);
 
         if (state.monsterHp <= 0) {
-          handleMonsterDefeated();
+          // Monster Defeated -> Show Stage Clear Screen & Wait for Player to Click Next Stage
+          state.kills += 1;
+          const bonusExp = monster.expBonus;
+          state.mp = Math.min(state.maxMp, state.mp + 15);
+          gainExp(bonusExp);
+          playSfx("clear");
+          addLog(`🏆 <strong>STAGE CLEAR！</strong> 打倒「${monster.name}」，獲得 +${bonusExp} EXP！請點擊前往下一關。`);
+          saveState();
+          showStageClearScreen(monster, bonusExp);
+        } else {
+          showTopCorrectBanner(dmg, expGain, state.critMode);
+          saveState();
+          updateUI();
+          setTimeout(() => {
+            if (state.answered && !state.stageCleared) loadNextQuestion();
+          }, 1150);
         }
-        saveState();
-        updateUI();
-
-        setTimeout(() => {
-          if (state.answered) loadNextQuestion();
-        }, 1250);
       } else {
-        // Wrong Answer -> Show Detailed Explanation ABOVE Question & Pause
         btnEl.classList.add("opt-wrong");
         state.combo = 0;
         const dmgTaken = 15 + state.regionId * 5;
         state.hp = Math.max(0, state.hp - dmgTaken);
 
         playSfx("hurt");
-        showTopWrongExplanation(selectedIdx, dmgTaken);
-        addLog(`💥 答錯！被「${monster.name}」反擊扣減 <strong>${dmgTaken} HP</strong>，請閱讀上方詳解。`);
+        showTopWrongExplanation(selectedIdx, correctIdx, dmgTaken);
+        addLog(`💥 答錯！被「${monster.name}」反擊 -${dmgTaken} HP，請先閱讀上方詳解。`);
 
         if (state.hp <= 0) {
           state.hp = state.maxHp;
           state.mp = state.maxMp;
-          addLog("💖 專注力耗盡！在拉普拉斯女神庇護下已滿血復活。");
+          addLog("💖 生命歸零！在楓之谷精靈祝福下已滿血復活。");
         }
         saveState();
         updateUI();
       }
-    }
-
-    function handleMonsterDefeated() {
-      const reg = REGIONS[state.regionId];
-      const defeated = getCurrentMonster();
-      state.kills += 1;
-      addLog(`🏆 成功擊倒 <strong>${defeated.name}</strong>！獲得額外 +40 EXP 獎勵！`);
-      gainExp(40);
-
-      if (state.monsterIdx + 1 < reg.monsters.length) {
-        state.monsterIdx += 1;
-      } else {
-        state.monsterIdx = 0;
-        if (state.regionId + 1 < REGIONS.length) {
-          state.regionId += 1;
-          addLog(`🎉 通關本章！自動解鎖並前往 <strong>${REGIONS[state.regionId].name}</strong>！`);
-        } else {
-          addLog("👑 恭喜制霸全章！你已具備工程數學第3章大師實力！");
-        }
-      }
-      state.monsterHp = getCurrentMonster().maxHp;
     }
 
     function gainExp(amount) {
@@ -1400,7 +1714,7 @@
         state.atk += 6;
         needed = state.lv * 100;
         playSfx("levelup");
-        addLog(`🌟 <strong>LEVEL UP！升至 Lv.${state.lv}！</strong> 生命/算力全滿，基礎攻擊提升至 ${state.atk}！`);
+        addLog(`🌟 <strong>LEVEL UP！升至 Lv.${state.lv}！</strong> 轉職稱號更新，基礎攻擊提升至 ${state.atk}！`);
       }
     }
 
@@ -1413,39 +1727,44 @@
 
     /* ========= 7. Tactical Skills ========= */
     function useSkillHint() {
-      if (state.answered || state.mp < 10) return;
+      if (state.answered || state.stageCleared || state.mp < 10) return;
       state.mp -= 10;
       showTopHint(currentQ.hint);
-      addLog("🔍 發動「查表提示」，公式已顯示於題目上方！");
+      addLog("🔍 發動 [F1] 查表提示，公式已顯示於題目上方！");
       saveState();
       updateUI();
     }
 
     function useSkillEliminate() {
-      if (state.answered || state.mp < 15 || state.eliminatedIndices.length > 0) return;
+      if (state.answered || state.stageCleared || state.mp < 15 || state.eliminatedIndices.length > 0) return;
       state.mp -= 15;
-      const wrongPool = [0, 1, 2, 3].filter(i => i !== currentQ.answer);
+      const wrongPool = currentShuffledOptions
+        .map((o, i) => ({ o, i }))
+        .filter(x => !x.o.isCorrect)
+        .map(x => x.i);
       wrongPool.sort(() => Math.random() - 0.5);
       state.eliminatedIndices = wrongPool.slice(0, 2);
       renderOptions();
-      addLog("⚖️ 發動「初值定理驗算」，已排除 2 個不合理的錯誤選項！");
+      addLog("⚖️ 發動 [F2] 初值定理驗算，已刪除 2 個錯誤選項！");
       saveState();
       updateUI();
     }
 
     function useSkillCrit() {
-      if (state.answered || state.mp < 20 || state.critMode) return;
+      if (state.answered || state.stageCleared || state.mp < 20 || state.critMode) return;
       state.mp -= 20;
       state.critMode = true;
-      addLog("⚔️ 蓄力「s域暴擊斬」！下一擊答對將造成 200% 傷害！");
+      addLog("🍁 蓄力 [F3] 楓葉暴擊斬！下一擊答對將造成 200% 傷害！");
       saveState();
       updateUI();
     }
 
     /* ========= 8. UI Rendering & Appendix ========= */
     function updateUI() {
-      document.getElementById("heroLvBadge").textContent = `Lv.${state.lv}`;
+      document.getElementById("hudLvNum").textContent = state.lv;
+      document.getElementById("heroFieldTag").textContent = `Lv.${state.lv} 勇者`;
       document.getElementById("heroRank").textContent = getRankTitle(state.lv);
+      document.getElementById("sidebarAtkBadge").textContent = `ATK ${state.atk}`;
 
       document.getElementById("hpText").textContent = `${state.hp} / ${state.maxHp}`;
       document.getElementById("hpBar").style.width = `${(state.hp / state.maxHp) * 100}%`;
@@ -1454,42 +1773,58 @@
       document.getElementById("mpBar").style.width = `${(state.mp / state.maxMp) * 100}%`;
 
       const expNeeded = state.lv * 100;
-      document.getElementById("expText").textContent = `${state.exp} / ${expNeeded}`;
-      document.getElementById("expBar").style.width = `${Math.min(100, (state.exp / expNeeded) * 100)}%`;
+      const expPct = Math.min(100, Math.round((state.exp / expNeeded) * 100));
+      document.getElementById("expText").textContent = `${state.exp} / ${expNeeded} (${expPct}%)`;
+      document.getElementById("expBar").style.width = `${expPct}%`;
 
-      document.getElementById("atkText").textContent = state.atk;
       document.getElementById("comboText").textContent = state.combo;
       document.getElementById("killsText").textContent = state.kills;
 
-      // Regions
+      // Regions & Stage Pills
       const rList = document.getElementById("regionList");
       rList.innerHTML = "";
       REGIONS.forEach(reg => {
+        const isCurrentReg = reg.id === state.regionId;
         const btn = document.createElement("button");
-        btn.className = "region-btn" + (reg.id === state.regionId ? " active" : "");
+        btn.className = "region-btn" + (isCurrentReg ? " active" : "");
+
+        let pillsHtml = "";
+        if (isCurrentReg) {
+          pillsHtml = `<div class="stage-pills">` + reg.monsters.map((m, idx) => {
+            let cls = "stage-pill";
+            if (idx < state.monsterIdx || (idx === state.monsterIdx && state.stageCleared)) cls += " cleared";
+            else if (idx === state.monsterIdx) cls += " current";
+            return `<span class="${cls}">第 ${reg.id + 1}-${idx + 1} 關</span>`;
+          }).join("") + `</div>`;
+        }
+
         btn.innerHTML = `
-          <div class="r-title"><span>${reg.name}</span><span>${reg.id === state.regionId ? "📍 討伐中" : "前往 ➔"}</span></div>
+          <div class="r-title"><span>${reg.name}</span><span>${isCurrentReg ? "🍁 冒險中" : "傳送 ➔"}</span></div>
           <div class="r-sub">${reg.sub}</div>
+          ${pillsHtml}
         `;
         btn.onclick = () => selectRegion(reg.id);
         rList.appendChild(btn);
       });
 
-      // Monster
+      // Monster Stage
       const reg = REGIONS[state.regionId];
       const monster = getCurrentMonster();
-      document.getElementById("monsterStageTag").textContent = `${reg.name} · 第 ${state.monsterIdx + 1}/${reg.monsters.length} 關`;
+      document.getElementById("monsterStageTag").textContent = `${reg.name} · 第 ${state.regionId + 1}-${state.monsterIdx + 1} 關`;
       document.getElementById("monsterName").textContent = monster.name;
       document.getElementById("monsterDesc").textContent = monster.desc;
-      document.getElementById("monsterSprite").textContent = monster.sprite;
-      document.getElementById("monsterHpText").textContent = `${state.monsterHp} / ${monster.maxHp}`;
+      const mSprite = document.getElementById("monsterSprite");
+      mSprite.textContent = state.stageCleared ? "💫" : monster.sprite;
+      mSprite.classList.toggle("boss-aura", !state.stageCleared && monster.name.includes("BOSS"));
+      document.getElementById("monsterFieldTag").textContent = `Lv.${monster.lv} 魔物`;
+      document.getElementById("monsterHpText").textContent = `HP ${state.monsterHp} / ${monster.maxHp}`;
       document.getElementById("monsterHpBar").style.width = `${(state.monsterHp / monster.maxHp) * 100}%`;
 
       // Skills
-      document.getElementById("skillHintBtn").disabled = state.answered || state.mp < 10;
-      document.getElementById("skillElimBtn").disabled = state.answered || state.mp < 15 || state.eliminatedIndices.length > 0;
+      document.getElementById("skillHintBtn").disabled = state.answered || state.stageCleared || state.mp < 10;
+      document.getElementById("skillElimBtn").disabled = state.answered || state.stageCleared || state.mp < 15 || state.eliminatedIndices.length > 0;
       const critBtn = document.getElementById("skillCritBtn");
-      critBtn.disabled = state.answered || state.mp < 20 || state.critMode;
+      critBtn.disabled = state.answered || state.stageCleared || state.mp < 20 || state.critMode;
       critBtn.classList.toggle("crit-active", state.critMode);
     }
 
@@ -1527,14 +1862,20 @@
       document.getElementById("propTable").innerHTML = pHtml;
     }
 
-    /* ========= 9. Init ========= */
+    /* ========= 9. Keyboard Shortcuts (F1/F2/F3) & Init ========= */
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "F1") { e.preventDefault(); useSkillHint(); }
+      else if (e.key === "F2") { e.preventDefault(); useSkillEliminate(); }
+      else if (e.key === "F3") { e.preventDefault(); useSkillCrit(); }
+    });
+
     buildAppendixTables();
     if (!getCurrentMonster()) {
       state.regionId = 0;
       state.monsterIdx = 0;
       state.monsterHp = REGIONS[0].monsters[0].maxHp;
     }
-    addLog("🎮 歡迎來到《s域勇者》！點擊選項發動攻擊，答錯或提示皆會在題目上方顯示。");
+    addLog("🍁 歡迎來到《楓之谷：s域冒險島》！打倒魔物後會顯示 STAGE CLEAR，點擊按鈕即可前往下一關！");
     loadNextQuestion();
   </script>
 </body>
