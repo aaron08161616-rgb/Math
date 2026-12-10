@@ -1299,8 +1299,8 @@
     let clouds = [{ x: 180, y: 34 }, { x: 460, y: 50 }, { x: 670, y: 28 }];
     let smallObstacles = []; // Small jumpable obstacles: cactus, rock, low-pterosaur
     let gateObstacle = null; // Giant math gate that requires solving questions to vault over!
-    let nextObstacleTimer = 85;
-    let distanceUntilGate = 480; // Distance until the big math gate arrives
+    let nextObstacleTimer = 55;
+    let distanceUntilGate = 980; // Distance until the big math gate arrives
     let dinoVaultAnim = 0; // Super jump animation when answering correctly
     let restartFlashTimer = 0; // Visual flash banner when hitting a small obstacle and restarting stage
 
@@ -1309,10 +1309,13 @@
       dino.vy = 0;
       dino.grounded = true;
       dino.invuln = 0;
-      smallObstacles = [];
+      // Immediately place a small obstacle ahead on the runway so players see it right away!
+      smallObstacles = [
+        { kind: "cactus", label: "沙漠仙人掌", x: 520, w: 22, h: 32 }
+      ];
       gateObstacle = null;
-      nextObstacleTimer = 75;
-      distanceUntilGate = 460;
+      nextObstacleTimer = 55;
+      distanceUntilGate = 980; // Longer runway so 3~4 small obstacles appear before the Giant Math Gate!
       dinoVaultAnim = 0;
     }
 
@@ -1412,10 +1415,10 @@
     }
 
     function drawSmallObstacle(obs) {
-      ctx.fillStyle = "#535353";
       const yTop = GROUND_Y - obs.h;
       if (obs.kind === "cactus") {
-        // Classic Single/Double Cactus
+        // Classic Desert Cactus (dark green-gray pixel style)
+        ctx.fillStyle = "#166534";
         ctx.fillRect(obs.x + 7, yTop, 8, obs.h);
         ctx.fillRect(obs.x, yTop + 10, 7, 4);
         ctx.fillRect(obs.x, yTop + 4, 4, 10);
@@ -1423,19 +1426,19 @@
         ctx.fillRect(obs.x + 18, yTop + 7, 4, 11);
       } else if (obs.kind === "rock") {
         // Jagged Desert Boulder
+        ctx.fillStyle = "#57534e";
         ctx.fillRect(obs.x + 4, yTop + 8, obs.w - 8, obs.h - 8);
         ctx.fillRect(obs.x + 8, yTop + 2, obs.w - 16, 8);
         ctx.fillRect(obs.x, yTop + 14, obs.w, obs.h - 14);
-        ctx.fillStyle = "#ffffff";
+        ctx.fillStyle = "#e7e5e4";
         ctx.fillRect(obs.x + 9, yTop + 8, 4, 4);
       } else if (obs.kind === "pterosaur") {
         // Low-flying pixel pterosaur (jumpable!)
+        ctx.fillStyle = "#991b1b";
         const flap = Math.floor(Date.now() / 140) % 2 === 0;
         const py = yTop;
-        // Body & Beak
         ctx.fillRect(obs.x + 8, py + 8, 18, 8);
         ctx.fillRect(obs.x, py + 10, 10, 4);
-        // Wing
         if (flap) {
           ctx.fillRect(obs.x + 12, py, 10, 9);
         } else {
@@ -1523,7 +1526,7 @@
             smallObstacles = []; // Clear small obstacles near gate
           } else {
             nextObstacleTimer -= 1;
-            if (nextObstacleTimer <= 0 && distanceUntilGate > 150) {
+            if (nextObstacleTimer <= 0 && distanceUntilGate > 130) {
               const r = Math.random();
               if (r < 0.45) {
                 smallObstacles.push({ kind: "cactus", label: "沙漠仙人掌", x: canvas.width + 10, w: 22, h: 30 + Math.floor(Math.random() * 10) });
@@ -1532,7 +1535,7 @@
               } else {
                 smallObstacles.push({ kind: "pterosaur", label: "低空小翼龍", x: canvas.width + 10, w: 30, h: 26 });
               }
-              nextObstacleTimer = 68 + Math.floor(Math.random() * 45);
+              nextObstacleTimer = 46 + Math.floor(Math.random() * 34);
             }
           }
         }
@@ -1568,7 +1571,8 @@
           }
           if (gateObstacle.x < -70) {
             gateObstacle = null;
-            distanceUntilGate = 360;
+            distanceUntilGate = 980;
+            nextObstacleTimer = 25;
           }
         }
       }
@@ -2068,6 +2072,9 @@
       if (isFirstPick || state.mp > state.maxMp) {
         state.mp = state.maxMp;
       }
+      if (isFirstPick) {
+        resetRunnerEntities();
+      }
       document.getElementById("charSelectModal").classList.remove("open");
       playSfx("point");
       addLog(`${ch.emoji} 已選擇角色：<strong>${ch.name}</strong>（${ch.trait}）！`);
@@ -2076,6 +2083,7 @@
     }
 
     buildAppendixTables();
+    resetRunnerEntities();
     addLog("🦖 離線小恐龍啟動！按 [空白鍵] 跳躍閃避小障礙物，遇到 [巨型公式路障] 答題飛躍通關！");
     loadNextQuestion();
     if (!state.charId) {
