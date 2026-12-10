@@ -556,6 +556,69 @@
     }
     .dino-log div { margin-bottom: 2px; }
 
+
+    /* Character Selection Modal & Cards */
+    .char-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 14px 0;
+    }
+    @media (max-width: 680px) {
+      .char-grid { grid-template-columns: 1fr; }
+    }
+    .char-card {
+      border: 2px solid var(--dino-ink);
+      border-radius: 6px;
+      padding: 12px;
+      background: #fafafa;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.1s;
+      box-shadow: 2px 2px 0 var(--dino-ink);
+    }
+    .char-card:hover {
+      background: #f0f0f0;
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0 var(--dino-ink);
+    }
+    .char-card.selected {
+      background: #fef3c7;
+      border-color: #d97706;
+      box-shadow: 3px 3px 0 #d97706;
+    }
+    .char-preview {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 8px;
+      background: #ffffff;
+      border: 1.5px solid #bdbdbd;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .char-name {
+      font-weight: 900;
+      font-size: 0.96rem;
+      margin-bottom: 4px;
+      color: var(--dino-dark);
+    }
+    .char-trait {
+      font-size: 0.78rem;
+      color: #92400e;
+      font-weight: 800;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-radius: 4px;
+      padding: 3px 6px;
+      margin-bottom: 6px;
+    }
+    .char-desc {
+      font-size: 0.76rem;
+      color: var(--dino-muted);
+    }
+
     /* Modal */
     .modal-backdrop {
       display: none;
@@ -607,13 +670,14 @@
   <header>
     <div class="header-inner">
       <div class="brand">
-        <div class="dino-badge">🦖</div>
+        <div class="dino-badge" id="headerCharEmoji">🦖</div>
         <div>
           <h1>NO INTERNET · s域小恐龍大冒險（跳躍解題 RPG）</h1>
           <p>工程數學(一) 第3章 · 按空白鍵 / 點擊畫面跳過仙人掌，遇巨型關卡答題飛躍！</p>
         </div>
       </div>
       <div class="header-actions">
+        <button class="btn-pixel" onclick="openCharSelectModal()">🦖 更換角色</button>
         <button class="btn-pixel primary" onclick="toggleAppendix(true)">📜 附錄 A 隨身轉換表</button>
         <button class="btn-pixel" id="soundBtn" onclick="toggleSound()">🔊 音效：開</button>
         <button class="btn-pixel" onclick="resetGameConfirm()">🔄 重置紀錄</button>
@@ -626,7 +690,7 @@
     <aside>
       <div class="dino-card" style="margin-bottom: 14px;">
         <div class="card-header">
-          <span>🦖 小恐龍狀態</span>
+          <span id="sidebarCharTitle">🦖 時域小暴龍</span>
           <span id="lvBadge" style="font-family: monospace;">LV.1</span>
         </div>
         <div class="stat-grid">
@@ -662,7 +726,7 @@
         </div>
         <canvas id="dinoCanvas" width="720" height="195"></canvas>
         <div class="runner-tip">
-          <span>🎮 操作：<strong>[空白鍵 / ↑ / 點擊畫布]</strong> 跳躍閃避小仙人掌；遇到 <strong>[巨型公式路障]</strong> 須答對題目才能飛躍突破！</span>
+          <span>🎮 操作：<strong>[空白鍵 / ↑ / 點擊畫布]</strong> 跳躍閃避<strong>小仙人掌 / 沙漠岩石 / 低飛翼龍</strong>（若未跳躍撞上將直接從<strong>本關起點</strong>重新開始！）；遇到 <strong>[巨型公式路障]</strong> 須答對題目才能飛躍突破！</span>
           <button class="btn-pixel" style="padding: 3px 10px; font-size: 0.78rem;" onclick="triggerDinoJump()">⬆️ 跳躍 (Space)</button>
         </div>
       </div>
@@ -733,6 +797,25 @@
     </div>
   </div>
 
+
+  <!-- Character Selection Modal (Opens at start or via button) -->
+  <div class="modal-backdrop" id="charSelectModal">
+    <div class="modal-card" style="max-width: 720px;">
+      <div class="modal-header">
+        <h3>🦖 選擇你的 s 域冒險角色（各有專屬跳躍與解題特性！）</h3>
+      </div>
+      <p style="font-size: 0.85rem; color: var(--dino-muted);">
+        請先挑選一位恐龍夥伴再開始奔跑！你也可以隨時點擊上方「🦖 更換角色」切換。
+      </p>
+      <div class="char-grid" id="charGrid"></div>
+      <div style="text-align: center; margin-top: 10px;">
+        <button class="btn-pixel primary" style="padding: 9px 26px; font-size: 0.96rem;" onclick="confirmCharacterStart()">
+          🚀 確認角色並開始奔跑！
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     /* ========= 1. Retro 8-Bit Sound Synthesizer (Chrome Dino Style) ========= */
     let soundEnabled = true;
@@ -773,6 +856,52 @@
     function toggleSound() {
       soundEnabled = !soundEnabled;
       document.getElementById("soundBtn").textContent = soundEnabled ? "🔊 音效：開" : "🔇 音效：關";
+    }
+
+    const CHARACTERS = [
+      {
+        id: "trex",
+        emoji: "🦖",
+        name: "經典暴龍（平衡型）",
+        trait: "特性：標準跳躍高度 · 答對額外 +5 能量",
+        desc: "最經典的離線小暴龍，各項數值均衡，能量回復穩定。",
+        jumpPower: -13.2,
+        maxHp: 3,
+        maxMp: 60,
+        bonusMpOnHit: 5,
+        expMult: 1.0,
+        bodyColor: "#535353"
+      },
+      {
+        id: "raptor",
+        emoji: "🦎",
+        name: "高跳迅猛龍（敏捷型）",
+        trait: "特性：超級高跳（跳躍力 +18%）· 輕鬆飛越路障",
+        desc: "腿部爆發力極強，跳得更高更滯空，閃避仙人掌與翼龍超輕鬆！",
+        jumpPower: -15.4,
+        maxHp: 3,
+        maxMp: 50,
+        bonusMpOnHit: 0,
+        expMult: 1.0,
+        bodyColor: "#15803d"
+      },
+      {
+        id: "triceratops",
+        emoji: "🦕",
+        name: "學者三角龍（博學型）",
+        trait: "特性：初始能量 90 · 答題經驗值 +25%",
+        desc: "背負拉普拉斯公式書的智慧三角龍，能量充沛且升級更快！",
+        jumpPower: -12.8,
+        maxHp: 3,
+        maxMp: 90,
+        bonusMpOnHit: 2,
+        expMult: 1.25,
+        bodyColor: "#1d4ed8"
+      }
+    ];
+
+    function getCurrentChar() {
+      return CHARACTERS.find(c => c.id === state.charId) || CHARACTERS[0];
     }
 
     /* ========= 2. Chapters & Chapter 3 Laplace Question Bank ========= */
@@ -1071,6 +1200,7 @@
 
     /* ========= 3. Game State & Persistence ========= */
     const DEFAULT_STATE = {
+      charId: null,
       lv: 1,
       exp: 0,
       hp: 3,
@@ -1095,7 +1225,7 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem("dino_laplace_3b461057_v1");
+        const raw = localStorage.getItem("dino_laplace_3b461057_v3");
         if (raw) {
           return {
             ...DEFAULT_STATE,
@@ -1111,19 +1241,20 @@
 
     function saveState() {
       try {
-        localStorage.setItem("dino_laplace_3b461057_v1", JSON.stringify(state));
+        localStorage.setItem("dino_laplace_3b461057_v3", JSON.stringify(state));
       } catch (e) {}
     }
 
     function resetGameConfirm() {
       if (confirm("確定要重置小恐龍的跑酷分數、等級與關卡進度嗎？")) {
-        localStorage.removeItem("dino_laplace_3b461057_v1");
+        localStorage.removeItem("dino_laplace_3b461057_v3");
         state = { ...DEFAULT_STATE };
         resetRunnerEntities();
         document.getElementById("dinoLog").innerHTML = "";
         addLog("🦖 小恐龍重新起跑！按空白鍵跳過仙人掌，遇到巨型路障答題突破！");
         loadNextQuestion();
         updateUI();
+        openCharSelectModal();
       }
     }
 
@@ -1166,27 +1297,43 @@
     const GROUND_Y = 166;
     let groundOffset = 0;
     let clouds = [{ x: 180, y: 34 }, { x: 460, y: 50 }, { x: 670, y: 28 }];
-    let cacti = []; // Small jumpable obstacles
+    let smallObstacles = []; // Small jumpable obstacles: cactus, rock, low-pterosaur
     let gateObstacle = null; // Giant math gate that requires solving questions to vault over!
-    let nextCactusTimer = 95;
-    let distanceUntilGate = 420; // Distance until the big math gate arrives
+    let nextObstacleTimer = 85;
+    let distanceUntilGate = 480; // Distance until the big math gate arrives
     let dinoVaultAnim = 0; // Super jump animation when answering correctly
+    let restartFlashTimer = 0; // Visual flash banner when hitting a small obstacle and restarting stage
 
     function resetRunnerEntities() {
       dino.y = GROUND_Y - dino.h;
       dino.vy = 0;
       dino.grounded = true;
       dino.invuln = 0;
-      cacti = [];
+      smallObstacles = [];
       gateObstacle = null;
-      nextCactusTimer = 85;
-      distanceUntilGate = 380;
+      nextObstacleTimer = 75;
+      distanceUntilGate = 460;
       dinoVaultAnim = 0;
+    }
+
+    function restartCurrentStageOnCrash(obsLabel) {
+      playSfx("hurt");
+      state.gateHitsDone = 0;
+      state.answered = false;
+      state.eliminatedIndices = [];
+      state.stageCleared = false;
+      restartFlashTimer = 95;
+      resetRunnerEntities();
+      document.getElementById("questionBox").classList.remove("gate-active");
+      document.getElementById("hudGateStatus").textContent = "💥 撞到障礙物！從本關起點重新起跑！";
+      addLog(`💥 <strong>未跳躍閃避！</strong>小恐龍撞上「${obsLabel}」，已重置本關進度並從 <strong>第 ${state.regionId + 1}-${state.gateIdx + 1} 關</strong>起點重新開始！`);
+      saveState();
+      loadNextQuestion();
     }
 
     function triggerDinoJump() {
       if (dino.grounded) {
-        dino.vy = dino.jumpPower;
+        dino.vy = getCurrentChar().jumpPower;
         dino.grounded = false;
         playSfx("jump");
       }
@@ -1200,49 +1347,101 @@
       playSfx("jump");
     }
 
-    function drawPixelDino(x, y, legFrame, isHurt) {
+    function drawPixelDino(x, y, legFrame, isHurt, targetCtx = ctx, charOverride = null, forceGrounded = false) {
       if (isHurt && Math.floor(Date.now() / 80) % 2 === 0) return;
-      ctx.fillStyle = "#535353";
-      // Head & Snout
-      ctx.fillRect(x + 16, y, 22, 16);
-      ctx.fillRect(x + 16, y + 16, 14, 4);
-      // Eye (white)
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(x + 21, y + 4, 4, 4);
-      ctx.fillStyle = "#535353";
-      // Neck & Body
-      ctx.fillRect(x + 12, y + 16, 14, 18);
-      ctx.fillRect(x + 6, y + 20, 16, 14);
-      // Tail
-      ctx.fillRect(x, y + 16, 6, 12);
-      ctx.fillRect(x + 3, y + 22, 5, 10);
-      // Tiny Arm
-      ctx.fillRect(x + 26, y + 21, 6, 3);
-      ctx.fillRect(x + 30, y + 21, 2, 6);
-      // Legs (animated)
-      if (!dino.grounded) {
-        ctx.fillRect(x + 10, y + 34, 5, 10);
-        ctx.fillRect(x + 20, y + 34, 5, 10);
-      } else if (legFrame === 0) {
-        ctx.fillRect(x + 10, y + 34, 5, 10);
-        ctx.fillRect(x + 20, y + 34, 5, 5);
+      const ch = charOverride || getCurrentChar();
+      const grounded = forceGrounded || dino.grounded;
+      targetCtx.fillStyle = ch.bodyColor;
+
+      if (ch.id === "raptor") {
+        // Sleek Agile Velociraptor with head crest & long tail
+        targetCtx.fillRect(x + 18, y + 2, 20, 12);
+        targetCtx.fillRect(x + 15, y - 2, 10, 4); // Crest
+        targetCtx.fillStyle = "#ffffff";
+        targetCtx.fillRect(x + 24, y + 5, 4, 4);
+        targetCtx.fillStyle = ch.bodyColor;
+        targetCtx.fillRect(x + 13, y + 14, 13, 18);
+        targetCtx.fillRect(x + 7, y + 19, 14, 12);
+        // Long sleek tail
+        targetCtx.fillRect(x - 4, y + 18, 12, 6);
+        targetCtx.fillRect(x - 8, y + 16, 6, 4);
+        // Claws
+        targetCtx.fillRect(x + 26, y + 19, 7, 3);
+        targetCtx.fillRect(x + 31, y + 19, 3, 5);
+      } else if (ch.id === "triceratops") {
+        // Sturdy Triceratops with frill & horns
+        targetCtx.fillRect(x + 14, y + 6, 6, 18); // Frill
+        targetCtx.fillRect(x + 18, y + 10, 18, 14); // Head
+        // Horns
+        targetCtx.fillStyle = "#d97706";
+        targetCtx.fillRect(x + 34, y + 8, 8, 3);
+        targetCtx.fillRect(x + 35, y + 15, 6, 3);
+        targetCtx.fillStyle = "#ffffff";
+        targetCtx.fillRect(x + 24, y + 13, 4, 4);
+        targetCtx.fillStyle = ch.bodyColor;
+        // Heavy Body
+        targetCtx.fillRect(x + 6, y + 16, 22, 18);
+        targetCtx.fillRect(x, y + 20, 7, 9);
       } else {
-        ctx.fillRect(x + 10, y + 34, 5, 5);
-        ctx.fillRect(x + 20, y + 34, 5, 10);
+        // Classic T-Rex
+        targetCtx.fillRect(x + 16, y, 22, 16);
+        targetCtx.fillRect(x + 16, y + 16, 14, 4);
+        targetCtx.fillStyle = "#ffffff";
+        targetCtx.fillRect(x + 21, y + 4, 4, 4);
+        targetCtx.fillStyle = ch.bodyColor;
+        targetCtx.fillRect(x + 12, y + 16, 14, 18);
+        targetCtx.fillRect(x + 6, y + 20, 16, 14);
+        targetCtx.fillRect(x, y + 16, 6, 12);
+        targetCtx.fillRect(x + 3, y + 22, 5, 10);
+        targetCtx.fillRect(x + 26, y + 21, 6, 3);
+        targetCtx.fillRect(x + 30, y + 21, 2, 6);
+      }
+
+      // Legs (animated)
+      targetCtx.fillStyle = ch.bodyColor;
+      if (!grounded) {
+        targetCtx.fillRect(x + 10, y + 34, 5, 10);
+        targetCtx.fillRect(x + 20, y + 34, 5, 10);
+      } else if (legFrame === 0) {
+        targetCtx.fillRect(x + 10, y + 34, 5, 10);
+        targetCtx.fillRect(x + 20, y + 34, 5, 5);
+      } else {
+        targetCtx.fillRect(x + 10, y + 34, 5, 5);
+        targetCtx.fillRect(x + 20, y + 34, 5, 10);
       }
     }
 
-    function drawSmallCactus(c) {
+    function drawSmallObstacle(obs) {
       ctx.fillStyle = "#535353";
-      const yTop = GROUND_Y - c.h;
-      // Main trunk
-      ctx.fillRect(c.x + 7, yTop, 8, c.h);
-      // Left arm
-      ctx.fillRect(c.x, yTop + 10, 7, 4);
-      ctx.fillRect(c.x, yTop + 4, 4, 10);
-      // Right arm
-      ctx.fillRect(c.x + 15, yTop + 14, 7, 4);
-      ctx.fillRect(c.x + 18, yTop + 7, 4, 11);
+      const yTop = GROUND_Y - obs.h;
+      if (obs.kind === "cactus") {
+        // Classic Single/Double Cactus
+        ctx.fillRect(obs.x + 7, yTop, 8, obs.h);
+        ctx.fillRect(obs.x, yTop + 10, 7, 4);
+        ctx.fillRect(obs.x, yTop + 4, 4, 10);
+        ctx.fillRect(obs.x + 15, yTop + 14, 7, 4);
+        ctx.fillRect(obs.x + 18, yTop + 7, 4, 11);
+      } else if (obs.kind === "rock") {
+        // Jagged Desert Boulder
+        ctx.fillRect(obs.x + 4, yTop + 8, obs.w - 8, obs.h - 8);
+        ctx.fillRect(obs.x + 8, yTop + 2, obs.w - 16, 8);
+        ctx.fillRect(obs.x, yTop + 14, obs.w, obs.h - 14);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(obs.x + 9, yTop + 8, 4, 4);
+      } else if (obs.kind === "pterosaur") {
+        // Low-flying pixel pterosaur (jumpable!)
+        const flap = Math.floor(Date.now() / 140) % 2 === 0;
+        const py = yTop;
+        // Body & Beak
+        ctx.fillRect(obs.x + 8, py + 8, 18, 8);
+        ctx.fillRect(obs.x, py + 10, 10, 4);
+        // Wing
+        if (flap) {
+          ctx.fillRect(obs.x + 12, py, 10, 9);
+        } else {
+          ctx.fillRect(obs.x + 12, py + 15, 10, 8);
+        }
+      }
     }
 
     function drawMathGate(g) {
@@ -1276,7 +1475,8 @@
     }
 
     function updateRunner() {
-      const isPausedForModal = state.stageCleared || state.answered;
+      const isCharModalOpen = document.getElementById('charSelectModal').classList.contains('open');
+      const isPausedForModal = state.stageCleared || state.answered || isCharModalOpen;
       const isBlockedAtGate = gateObstacle && gateObstacle.blocked;
 
       // Physics for Dino Jump
@@ -1320,35 +1520,38 @@
           distanceUntilGate -= speed;
           if (distanceUntilGate <= 0) {
             gateObstacle = { x: canvas.width + 10, blocked: false };
-            cacti = []; // Clear small cacti near gate
+            smallObstacles = []; // Clear small obstacles near gate
           } else {
-            nextCactusTimer -= 1;
-            if (nextCactusTimer <= 0 && distanceUntilGate > 170) {
-              cacti.push({ x: canvas.width + 10, w: 22, h: 32 + Math.floor(Math.random() * 10) });
-              nextCactusTimer = 85 + Math.floor(Math.random() * 55);
+            nextObstacleTimer -= 1;
+            if (nextObstacleTimer <= 0 && distanceUntilGate > 150) {
+              const r = Math.random();
+              if (r < 0.45) {
+                smallObstacles.push({ kind: "cactus", label: "沙漠仙人掌", x: canvas.width + 10, w: 22, h: 30 + Math.floor(Math.random() * 10) });
+              } else if (r < 0.78) {
+                smallObstacles.push({ kind: "rock", label: "尖銳沙漠岩石", x: canvas.width + 10, w: 28, h: 24 + Math.floor(Math.random() * 6) });
+              } else {
+                smallObstacles.push({ kind: "pterosaur", label: "低空小翼龍", x: canvas.width + 10, w: 30, h: 26 });
+              }
+              nextObstacleTimer = 68 + Math.floor(Math.random() * 45);
             }
           }
         }
 
-        // Move small cacti
-        for (let i = cacti.length - 1; i >= 0; i--) {
-          cacti[i].x -= speed;
-          // Collision check with small cactus
-          const c = cacti[i];
+        // Move small obstacles & check collision -> restart current stage!
+        for (let i = smallObstacles.length - 1; i >= 0; i--) {
+          const obs = smallObstacles[i];
+          obs.x -= obs.kind === "pterosaur" ? speed * 1.15 : speed;
+
           if (
-            dino.invuln === 0 &&
             dinoVaultAnim === 0 &&
-            dino.x + dino.w - 8 > c.x + 3 &&
-            dino.x + 8 < c.x + c.w - 3 &&
-            dino.y + dino.h - 4 > GROUND_Y - c.h
+            dino.x + dino.w - 9 > obs.x + 3 &&
+            dino.x + 9 < obs.x + obs.w - 3 &&
+            dino.y + dino.h - 5 > GROUND_Y - obs.h
           ) {
-            dino.invuln = 65;
-            playSfx("hurt");
-            state.hp = Math.max(1, state.hp - 1);
-            addLog("🌵 哎呀！小恐龍踢到路邊仙人掌（按空白鍵可跳躍閃避）！");
-            updateUI();
+            restartCurrentStageOnCrash(obs.label);
+            break;
           }
-          if (c.x < -30) cacti.splice(i, 1);
+          if (obs.x < -40) smallObstacles.splice(i, 1);
         }
 
         // Move Giant Formula Gate
@@ -1394,14 +1597,26 @@
         ctx.fillRect(gx + 12, GROUND_Y + 12, 4, 2);
       }
 
-      // Draw Small Cacti
-      cacti.forEach(drawSmallCactus);
+      // Draw Small Obstacles (Cactus / Rock / Low Pterosaur)
+      smallObstacles.forEach(drawSmallObstacle);
 
       // Draw Giant Formula Gate
       if (gateObstacle) drawMathGate(gateObstacle);
 
       // Draw Dino
       drawPixelDino(dino.x, dino.y, dino.legFrame, dino.invuln > 0);
+
+      // Draw Crash Restart Warning Banner inside Canvas if triggered
+      if (restartFlashTimer > 0) {
+        restartFlashTimer--;
+        ctx.fillStyle = "rgba(220, 38, 38, 0.92)";
+        ctx.fillRect(canvas.width / 2 - 195, 34, 390, 32);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 13px Microsoft JhengHei, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("💥 未跳躍閃避小障礙物！已從本關起點重新開始！", canvas.width / 2, 54);
+        ctx.textAlign = "left";
+      }
 
       requestAnimationFrame(updateRunner);
     }
@@ -1623,8 +1838,9 @@
       if (selectedIdx === correctIdx) {
         state.gateHitsDone += 1;
         state.score += 100;
-        state.mp = Math.min(state.maxMp, state.mp + 8);
-        const expGain = 35 + state.regionId * 12;
+        const ch = getCurrentChar();
+        state.mp = Math.min(state.maxMp, state.mp + 8 + ch.bonusMpOnHit);
+        const expGain = Math.round((35 + state.regionId * 12) * ch.expMult);
         gainExp(expGain);
 
         const remaining = Math.max(0, gate.reqHits - state.gateHitsDone);
@@ -1713,6 +1929,9 @@
     /* ========= 7. UI & Appendix Rendering ========= */
     function updateUI() {
       document.getElementById("lvBadge").textContent = `LV.${state.lv}`;
+      const curCh = getCurrentChar();
+      document.getElementById("headerCharEmoji").textContent = curCh.emoji;
+      document.getElementById("sidebarCharTitle").textContent = `${curCh.emoji} ${curCh.name.split("（")[0]}`;
       document.getElementById("rankText").textContent = getRankTitle(state.lv);
       document.getElementById("hpText").textContent = `${"❤️".repeat(state.hp)}${"🤍".repeat(Math.max(0, state.maxHp - state.hp))}`;
       document.getElementById("mpText").textContent = `${state.mp} / ${state.maxMp}`;
@@ -1805,9 +2024,63 @@
     });
     canvas.addEventListener("pointerdown", () => triggerDinoJump());
 
+    /* ========= 9. Character Selection Modal ========= */
+    let tempSelectedCharId = "trex";
+
+    function openCharSelectModal() {
+      tempSelectedCharId = state.charId || "trex";
+      renderCharCards();
+      document.getElementById("charSelectModal").classList.add("open");
+    }
+
+    function renderCharCards() {
+      const grid = document.getElementById("charGrid");
+      grid.innerHTML = "";
+      CHARACTERS.forEach(ch => {
+        const card = document.createElement("div");
+        card.className = "char-card" + (ch.id === tempSelectedCharId ? " selected" : "");
+        card.innerHTML = `
+          <div class="char-preview">
+            <canvas width="52" height="50" id="preview_${ch.id}"></canvas>
+          </div>
+          <div class="char-name">${ch.emoji} ${ch.name}</div>
+          <div class="char-trait">${ch.trait}</div>
+          <div class="char-desc">${ch.desc}</div>
+        `;
+        card.onclick = () => {
+          tempSelectedCharId = ch.id;
+          renderCharCards();
+        };
+        grid.appendChild(card);
+
+        // Draw pixel preview sprite
+        const pCanvas = card.querySelector(`#preview_${ch.id}`);
+        const pCtx = pCanvas.getContext("2d");
+        drawPixelDino(10, 4, 0, false, pCtx, ch, true);
+      });
+    }
+
+    function confirmCharacterStart() {
+      const isFirstPick = !state.charId;
+      state.charId = tempSelectedCharId;
+      const ch = getCurrentChar();
+      state.maxMp = ch.maxMp + (state.lv - 1) * 10;
+      if (isFirstPick || state.mp > state.maxMp) {
+        state.mp = state.maxMp;
+      }
+      document.getElementById("charSelectModal").classList.remove("open");
+      playSfx("point");
+      addLog(`${ch.emoji} 已選擇角色：<strong>${ch.name}</strong>（${ch.trait}）！`);
+      saveState();
+      updateUI();
+    }
+
     buildAppendixTables();
-    addLog("🦖 離線小恐龍啟動！按 [空白鍵] 跳躍閃避小仙人掌，遇到 [巨型公式路障] 答題飛躍通關！");
+    addLog("🦖 離線小恐龍啟動！按 [空白鍵] 跳躍閃避小障礙物，遇到 [巨型公式路障] 答題飛躍通關！");
     loadNextQuestion();
+    if (!state.charId) {
+      openCharSelectModal();
+    }
     requestAnimationFrame(updateRunner);
   </script>
 </body>
