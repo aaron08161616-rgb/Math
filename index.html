@@ -865,7 +865,7 @@
         name: "經典暴龍（平衡型）",
         trait: "特性：標準跳躍高度 · 答對額外 +5 能量",
         desc: "最經典的離線小暴龍，各項數值均衡，能量回復穩定。",
-        jumpPower: -12.0,
+        jumpPower: -10.8,
         maxHp: 3,
         maxMp: 60,
         bonusMpOnHit: 5,
@@ -878,7 +878,7 @@
         name: "高跳迅猛龍（敏捷型）",
         trait: "特性：超級高跳（跳躍力 +18%）· 輕鬆飛越路障",
         desc: "腿部爆發力極強，跳得更高更滯空，閃避仙人掌與翼龍超輕鬆！",
-        jumpPower: -14.0,
+        jumpPower: -12.5,
         maxHp: 3,
         maxMp: 50,
         bonusMpOnHit: 0,
@@ -891,7 +891,7 @@
         name: "學者三角龍（博學型）",
         trait: "特性：初始能量 90 · 答題經驗值 +25%",
         desc: "背負拉普拉斯公式書的智慧三角龍，能量充沛且升級更快！",
-        jumpPower: -11.6,
+        jumpPower: -10.4,
         maxHp: 3,
         maxMp: 90,
         bonusMpOnHit: 2,
@@ -1287,8 +1287,8 @@
       w: 38,
       h: 44,
       vy: 0,
-      gravity: 0.62,
-      jumpPower: -12.0,
+      gravity: 0.48,
+      jumpPower: -10.8,
       grounded: true,
       legFrame: 0,
       invuln: 0
@@ -1299,8 +1299,8 @@
     let clouds = [{ x: 180, y: 34 }, { x: 460, y: 50 }, { x: 670, y: 28 }];
     let smallObstacles = []; // Small jumpable obstacles: cactus, rock, low-pterosaur
     let gateObstacle = null; // Giant math gate that requires solving questions to vault over!
-    let nextObstacleTimer = 55;
-    let distanceUntilGate = 980; // Distance until the big math gate arrives
+    let nextObstacleTimer = 105;
+    let distanceUntilGate = 780; // Distance until the big math gate arrives
     let dinoVaultAnim = 0; // Super jump animation when answering correctly
     let restartFlashTimer = 0; // Visual flash banner when hitting a small obstacle and restarting stage
 
@@ -1311,11 +1311,11 @@
       dino.invuln = 0;
       // Immediately place a small obstacle ahead on the runway so players see it right away!
       smallObstacles = [
-        { kind: "cactus", label: "沙漠仙人掌", x: 520, w: 22, h: 32 }
+        { kind: "cactus", label: "沙漠仙人掌", x: 340, w: 22, h: 32 }
       ];
       gateObstacle = null;
-      nextObstacleTimer = 55;
-      distanceUntilGate = 980; // Longer runway so 3~4 small obstacles appear before the Giant Math Gate!
+      nextObstacleTimer = 105;
+      distanceUntilGate = 780; // Balanced runway so small obstacles appear steadily at ultra-slow speed!
       dinoVaultAnim = 0;
     }
 
@@ -1344,7 +1344,7 @@
 
     function triggerSuperVaultJump() {
       // High cinematic leap over the math gate when answered correctly!
-      dino.vy = -13.8;
+      dino.vy = -12.2;
       dino.grounded = false;
       dinoVaultAnim = 42;
       playSfx("jump");
@@ -1498,7 +1498,7 @@
       // Speed calculation
       let speed = 0;
       if (!isPausedForModal && !isBlockedAtGate) {
-        speed = dinoVaultAnim > 0 ? 4.8 : 2.9;
+        speed = dinoVaultAnim > 0 ? 2.6 : 1.35;
       }
 
       if (speed > 0) {
@@ -1535,7 +1535,7 @@
               } else {
                 smallObstacles.push({ kind: "pterosaur", label: "低空小翼龍", x: canvas.width + 10, w: 30, h: 26 });
               }
-              nextObstacleTimer = 64 + Math.floor(Math.random() * 42);
+              nextObstacleTimer = 115 + Math.floor(Math.random() * 65);
             }
           }
         }
@@ -1543,7 +1543,7 @@
         // Move small obstacles & check collision -> restart current stage!
         for (let i = smallObstacles.length - 1; i >= 0; i--) {
           const obs = smallObstacles[i];
-          obs.x -= obs.kind === "pterosaur" ? speed * 1.08 : speed;
+          obs.x -= obs.kind === "pterosaur" ? speed * 1.02 : speed;
 
           if (
             dinoVaultAnim === 0 &&
@@ -1571,8 +1571,8 @@
           }
           if (gateObstacle.x < -70) {
             gateObstacle = null;
-            distanceUntilGate = 980;
-            nextObstacleTimer = 25;
+            distanceUntilGate = 780;
+            nextObstacleTimer = 45;
           }
         }
       }
