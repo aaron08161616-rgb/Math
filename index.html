@@ -865,7 +865,7 @@
         name: "經典暴龍（平衡型）",
         trait: "特性：標準跳躍高度 · 答對額外 +5 能量",
         desc: "最經典的離線小暴龍，各項數值均衡，能量回復穩定。",
-        jumpPower: -13.2,
+        jumpPower: -12.0,
         maxHp: 3,
         maxMp: 60,
         bonusMpOnHit: 5,
@@ -878,7 +878,7 @@
         name: "高跳迅猛龍（敏捷型）",
         trait: "特性：超級高跳（跳躍力 +18%）· 輕鬆飛越路障",
         desc: "腿部爆發力極強，跳得更高更滯空，閃避仙人掌與翼龍超輕鬆！",
-        jumpPower: -15.4,
+        jumpPower: -14.0,
         maxHp: 3,
         maxMp: 50,
         bonusMpOnHit: 0,
@@ -891,7 +891,7 @@
         name: "學者三角龍（博學型）",
         trait: "特性：初始能量 90 · 答題經驗值 +25%",
         desc: "背負拉普拉斯公式書的智慧三角龍，能量充沛且升級更快！",
-        jumpPower: -12.8,
+        jumpPower: -11.6,
         maxHp: 3,
         maxMp: 90,
         bonusMpOnHit: 2,
@@ -1287,8 +1287,8 @@
       w: 38,
       h: 44,
       vy: 0,
-      gravity: 0.72,
-      jumpPower: -13.2,
+      gravity: 0.62,
+      jumpPower: -12.0,
       grounded: true,
       legFrame: 0,
       invuln: 0
@@ -1344,7 +1344,7 @@
 
     function triggerSuperVaultJump() {
       // High cinematic leap over the math gate when answered correctly!
-      dino.vy = -15.5;
+      dino.vy = -13.8;
       dino.grounded = false;
       dinoVaultAnim = 42;
       playSfx("jump");
@@ -1498,7 +1498,7 @@
       // Speed calculation
       let speed = 0;
       if (!isPausedForModal && !isBlockedAtGate) {
-        speed = dinoVaultAnim > 0 ? 7.5 : 4.6;
+        speed = dinoVaultAnim > 0 ? 4.8 : 2.9;
       }
 
       if (speed > 0) {
@@ -1535,7 +1535,7 @@
               } else {
                 smallObstacles.push({ kind: "pterosaur", label: "低空小翼龍", x: canvas.width + 10, w: 30, h: 26 });
               }
-              nextObstacleTimer = 46 + Math.floor(Math.random() * 34);
+              nextObstacleTimer = 64 + Math.floor(Math.random() * 42);
             }
           }
         }
@@ -1543,7 +1543,7 @@
         // Move small obstacles & check collision -> restart current stage!
         for (let i = smallObstacles.length - 1; i >= 0; i--) {
           const obs = smallObstacles[i];
-          obs.x -= obs.kind === "pterosaur" ? speed * 1.15 : speed;
+          obs.x -= obs.kind === "pterosaur" ? speed * 1.08 : speed;
 
           if (
             dinoVaultAnim === 0 &&
